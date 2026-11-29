@@ -1,0 +1,19 @@
+{
+  "partition": "final held-out test (evaluated after policies were frozen)",
+  "total": 440,
+  "recommendations_accepted": 421,
+  "abstained": 19,
+  "coverage": 0.9568181818181818,
+  "error_rate_among_accepted": 0.004750593824228029,
+  "status_counts": {
+    "recommendation_available": 421,
+    "caution": 0,
+    "abstain": 19
+  },
+  "reason_code_counts": {
+    "AMBIGUOUS_TOP_TWO": 1,
+    "LOW_DATA_SUPPORT": 3,
+    "UNSTABLE_UNDER_PERTURBATION": 15
+  },
+  "note": "Coverage/error tradeoff is descriptive of this random split; it is not a guaranteed real-world risk level."
+}

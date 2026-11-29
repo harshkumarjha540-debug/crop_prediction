@@ -1,0 +1,403 @@
+{
+  "source": {
+    "name": "Crop Recommendation Dataset",
+    "author": "Atharva Ingle",
+    "url": "https://www.kaggle.com/datasets/atharvaingle/crop-recommendation-dataset",
+    "license": "Apache 2.0 (as stated on the Kaggle dataset card)",
+    "context": "Dataset card: built by augmenting datasets of rainfall, climate and fertilizer data available for India. It contains crop labels, not measured yield, profit or field trial outcomes.",
+    "documented_fields": {
+      "N": "ratio of Nitrogen content in soil (no absolute unit documented)",
+      "P": "ratio of Phosphorous content in soil (no absolute unit documented)",
+      "K": "ratio of Potassium content in soil (no absolute unit documented)",
+      "temperature": "temperature in degree Celsius",
+      "humidity": "relative humidity in %",
+      "ph": "pH value of the soil",
+      "rainfall": "rainfall in mm (measurement time period is not documented)"
+    }
+  },
+  "fingerprint": {
+    "path": "D:\\Clg_Project\\agrisense\\data\\Crop_recommendation.csv",
+    "bytes": 150034,
+    "sha256": "54a5a6e5408668e668667efc50de2fc867c1b875e0431b4f54dd331b0a109a4e"
+  },
+  "profile": {
+    "dimensions": {
+      "rows": 2200,
+      "columns": 8
+    },
+    "columns": [
+      "N",
+      "P",
+      "K",
+      "temperature",
+      "humidity",
+      "ph",
+      "rainfall",
+      "label"
+    ],
+    "dtypes": {
+      "N": "int64",
+      "P": "int64",
+      "K": "int64",
+      "temperature": "float64",
+      "humidity": "float64",
+      "ph": "float64",
+      "rainfall": "float64",
+      "label": "str"
+    },
+    "missing_values": {
+      "N": 0,
+      "P": 0,
+      "K": 0,
+      "temperature": 0,
+      "humidity": 0,
+      "ph": 0,
+      "rainfall": 0,
+      "label": 0
+    },
+    "duplicate_rows": 0,
+    "class_distribution": [
+      {
+        "crop": "apple",
+        "count": 100
+      },
+      {
+        "crop": "banana",
+        "count": 100
+      },
+      {
+        "crop": "blackgram",
+        "count": 100
+      },
+      {
+        "crop": "chickpea",
+        "count": 100
+      },
+      {
+        "crop": "coconut",
+        "count": 100
+      },
+      {
+        "crop": "coffee",
+        "count": 100
+      },
+      {
+        "crop": "cotton",
+        "count": 100
+      },
+      {
+        "crop": "grapes",
+        "count": 100
+      },
+      {
+        "crop": "jute",
+        "count": 100
+      },
+      {
+        "crop": "kidneybeans",
+        "count": 100
+      },
+      {
+        "crop": "lentil",
+        "count": 100
+      },
+      {
+        "crop": "maize",
+        "count": 100
+      },
+      {
+        "crop": "mango",
+        "count": 100
+      },
+      {
+        "crop": "mothbeans",
+        "count": 100
+      },
+      {
+        "crop": "mungbean",
+        "count": 100
+      },
+      {
+        "crop": "muskmelon",
+        "count": 100
+      },
+      {
+        "crop": "orange",
+        "count": 100
+      },
+      {
+        "crop": "papaya",
+        "count": 100
+      },
+      {
+        "crop": "pigeonpeas",
+        "count": 100
+      },
+      {
+        "crop": "pomegranate",
+        "count": 100
+      },
+      {
+        "crop": "rice",
+        "count": 100
+      },
+      {
+        "crop": "watermelon",
+        "count": 100
+      }
+    ],
+    "feature_summary": {
+      "N": {
+        "count": 2200,
+        "mean": 50.551818181818184,
+        "std": 36.9173338337566,
+        "min": 0.0,
+        "q1": 21.0,
+        "median": 37.0,
+        "q3": 84.25,
+        "max": 140.0
+      },
+      "P": {
+        "count": 2200,
+        "mean": 53.36272727272727,
+        "std": 32.98588273858715,
+        "min": 5.0,
+        "q1": 28.0,
+        "median": 51.0,
+        "q3": 68.0,
+        "max": 145.0
+      },
+      "K": {
+        "count": 2200,
+        "mean": 48.14909090909091,
+        "std": 50.64793054666013,
+        "min": 5.0,
+        "q1": 20.0,
+        "median": 32.0,
+        "q3": 49.0,
+        "max": 205.0
+      },
+      "temperature": {
+        "count": 2200,
+        "mean": 25.616243851779544,
+        "std": 5.063748599958843,
+        "min": 8.825674745,
+        "q1": 22.7693746325,
+        "median": 25.5986932,
+        "q3": 28.5616539325,
+        "max": 43.67549305
+      },
+      "humidity": {
+        "count": 2200,
+        "mean": 71.48177921778637,
+        "std": 22.263811589761083,
+        "min": 14.25803981,
+        "q1": 60.2619528025,
+        "median": 80.473145665,
+        "q3": 89.948770755,
+        "max": 99.98187601
+      },
+      "ph": {
+        "count": 2200,
+        "mean": 6.469480065256364,
+        "std": 0.7739376880298733,
+        "min": 3.504752314,
+        "q1": 5.97169279925,
+        "median": 6.42504527,
+        "q3": 6.923642621250002,
+        "max": 9.93509073
+      },
+      "rainfall": {
+        "count": 2200,
+        "mean": 103.46365541576817,
+        "std": 54.95838852487813,
+        "min": 20.21126747,
+        "q1": 64.55168599999999,
+        "median": 94.86762427,
+        "q3": 124.2675078,
+        "max": 298.5601175
+      }
+    },
+    "feature_ranges": {
+      "N": [
+        0.0,
+        140.0
+      ],
+      "P": [
+        5.0,
+        145.0
+      ],
+      "K": [
+        5.0,
+        205.0
+      ],
+      "temperature": [
+        8.825674745,
+        43.67549305
+      ],
+      "humidity": [
+        14.25803981,
+        99.98187601
+      ],
+      "ph": [
+        3.504752314,
+        9.93509073
+      ],
+      "rainfall": [
+        20.21126747,
+        298.5601175
+      ]
+    },
+    "correlation": {
+      "features": [
+        "N",
+        "P",
+        "K",
+        "temperature",
+        "humidity",
+        "ph",
+        "rainfall"
+      ],
+      "matrix": [
+        [
+          1.0,
+          -0.23145957738457262,
+          -0.14051183844915763,
+          0.026503796219081235,
+          0.19068837919787315,
+          0.0966828462224285,
+          0.05902022369254324
+        ],
+        [
+          -0.23145957738457262,
+          1.0,
+          0.736232217244661,
+          -0.12754112864533876,
+          -0.11873411647954892,
+          -0.13801889348863647,
+          -0.063839051330259
+        ],
+        [
+          -0.14051183844915763,
+          0.736232217244661,
+          1.0,
+          -0.16038713278089597,
+          0.1908588608364631,
+          -0.16950309817325426,
+          -0.05346135449256889
+        ],
+        [
+          0.026503796219081235,
+          -0.12754112864533876,
+          -0.16038713278089597,
+          1.0,
+          0.2053196766307067,
+          -0.017795017094562514,
+          -0.030083780898041278
+        ],
+        [
+          0.19068837919787315,
+          -0.11873411647954892,
+          0.1908588608364631,
+          0.2053196766307067,
+          1.0,
+          -0.008482538638190052,
+          0.09442305334855393
+        ],
+        [
+          0.0966828462224285,
+          -0.13801889348863647,
+          -0.16950309817325426,
+          -0.017795017094562514,
+          -0.008482538638190052,
+          1.0,
+          -0.1090694837028321
+        ],
+        [
+          0.05902022369254324,
+          -0.063839051330259,
+          -0.05346135449256889,
+          -0.030083780898041278,
+          0.09442305334855393,
+          -0.1090694837028321,
+          1.0
+        ]
+      ]
+    }
+  },
+  "cleaning_report": {
+    "fingerprint": {
+      "path": "D:\\Clg_Project\\agrisense\\data\\Crop_recommendation.csv",
+      "bytes": 150034,
+      "sha256": "54a5a6e5408668e668667efc50de2fc867c1b875e0431b4f54dd331b0a109a4e"
+    },
+    "source_columns": [
+      "N",
+      "P",
+      "K",
+      "temperature",
+      "humidity",
+      "ph",
+      "rainfall",
+      "label"
+    ],
+    "normalized_columns": [
+      "N",
+      "P",
+      "K",
+      "temperature",
+      "humidity",
+      "ph",
+      "rainfall",
+      "label"
+    ],
+    "rows_raw": 2200,
+    "rows_after_target_cleaning": 0,
+    "numeric_checks": {
+      "N": {
+        "non_numeric_count": 0,
+        "infinite_count": 0
+      },
+      "P": {
+        "non_numeric_count": 0,
+        "infinite_count": 0
+      },
+      "K": {
+        "non_numeric_count": 0,
+        "infinite_count": 0
+      },
+      "temperature": {
+        "non_numeric_count": 0,
+        "infinite_count": 0
+      },
+      "humidity": {
+        "non_numeric_count": 0,
+        "infinite_count": 0
+      },
+      "ph": {
+        "non_numeric_count": 0,
+        "infinite_count": 0
+      },
+      "rainfall": {
+        "non_numeric_count": 0,
+        "infinite_count": 0
+      }
+    },
+    "missing_values": {
+      "N": 0,
+      "P": 0,
+      "K": 0,
+      "temperature": 0,
+      "humidity": 0,
+      "ph": 0,
+      "rainfall": 0
+    },
+    "missing_target_rows_dropped": 0,
+    "physically_invalid_rows_removed": 0,
+    "conflicting_label_feature_rows_removed": 0,
+    "exact_duplicate_rows_removed": 0,
+    "rows_with_same_features_different_label": 0,
+    "duplicate_feature_rows_note": "Exact feature+label duplicates are removed before splitting so they cannot leak across partitions.",
+    "rows_modeling": 2200
+  }
+}

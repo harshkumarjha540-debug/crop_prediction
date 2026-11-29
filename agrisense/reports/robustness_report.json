@@ -1,0 +1,719 @@
+{
+  "base_input": {
+    "N": 106.0,
+    "P": 21.0,
+    "K": 52.0,
+    "temperature": 28.89578588,
+    "humidity": 94.78993038,
+    "ph": 6.286515359,
+    "rainfall": 23.0362503
+  },
+  "base_source": "validation row nearest the training centre (real dataset row)",
+  "simulation_methods": {
+    "independent": "Each selected measurement is perturbed independently within bounded ± settings; this can create off-manifold combinations.",
+    "neighborhood": "Perturbations follow directions toward nearby observed training rows, preserving feature relationships better."
+  },
+  "disclaimer": "Hypothetical sensitivity experiments only. No new ground-truth labels exist for perturbed samples, so label retention is not accuracy.",
+  "one_feature_sensitivity": [
+    {
+      "feature": "N",
+      "delta": 0.05,
+      "mode": "relative",
+      "direction": "decrease",
+      "applied_change": "-0.05 (relative)",
+      "new_value": 100.7,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "N",
+      "delta": 0.05,
+      "mode": "relative",
+      "direction": "increase",
+      "applied_change": "+0.05 (relative)",
+      "new_value": 111.3,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "N",
+      "delta": 0.1,
+      "mode": "relative",
+      "direction": "decrease",
+      "applied_change": "-0.1 (relative)",
+      "new_value": 95.4,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "N",
+      "delta": 0.1,
+      "mode": "relative",
+      "direction": "increase",
+      "applied_change": "+0.1 (relative)",
+      "new_value": 116.6,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "P",
+      "delta": 0.05,
+      "mode": "relative",
+      "direction": "decrease",
+      "applied_change": "-0.05 (relative)",
+      "new_value": 19.95,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "P",
+      "delta": 0.05,
+      "mode": "relative",
+      "direction": "increase",
+      "applied_change": "+0.05 (relative)",
+      "new_value": 22.05,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "P",
+      "delta": 0.1,
+      "mode": "relative",
+      "direction": "decrease",
+      "applied_change": "-0.1 (relative)",
+      "new_value": 18.9,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "P",
+      "delta": 0.1,
+      "mode": "relative",
+      "direction": "increase",
+      "applied_change": "+0.1 (relative)",
+      "new_value": 23.1,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "K",
+      "delta": 0.05,
+      "mode": "relative",
+      "direction": "decrease",
+      "applied_change": "-0.05 (relative)",
+      "new_value": 49.4,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "K",
+      "delta": 0.05,
+      "mode": "relative",
+      "direction": "increase",
+      "applied_change": "+0.05 (relative)",
+      "new_value": 54.6,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9476899308291941,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "K",
+      "delta": 0.1,
+      "mode": "relative",
+      "direction": "decrease",
+      "applied_change": "-0.1 (relative)",
+      "new_value": 46.8,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "K",
+      "delta": 0.1,
+      "mode": "relative",
+      "direction": "increase",
+      "applied_change": "+0.1 (relative)",
+      "new_value": 57.2,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9476899308291941,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "temperature",
+      "delta": 1.0,
+      "mode": "absolute",
+      "direction": "decrease",
+      "applied_change": "-1.0 °C",
+      "new_value": 27.89578588,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "temperature",
+      "delta": 1.0,
+      "mode": "absolute",
+      "direction": "increase",
+      "applied_change": "+1.0 °C",
+      "new_value": 29.89578588,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9474391921190612,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "temperature",
+      "delta": 2.0,
+      "mode": "absolute",
+      "direction": "decrease",
+      "applied_change": "-2.0 °C",
+      "new_value": 26.89578588,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9399533344483966,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "temperature",
+      "delta": 2.0,
+      "mode": "absolute",
+      "direction": "increase",
+      "applied_change": "+2.0 °C",
+      "new_value": 30.89578588,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9470356540913348,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "temperature",
+      "delta": 3.0,
+      "mode": "absolute",
+      "direction": "decrease",
+      "applied_change": "-3.0 °C",
+      "new_value": 25.89578588,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9356291031703451,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "temperature",
+      "delta": 3.0,
+      "mode": "absolute",
+      "direction": "increase",
+      "applied_change": "+3.0 °C",
+      "new_value": 31.89578588,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9466856378038178,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "humidity",
+      "delta": 3.0,
+      "mode": "absolute",
+      "direction": "decrease",
+      "applied_change": "-3.0 %",
+      "new_value": 91.78993038,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9478692974797406,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "humidity",
+      "delta": 3.0,
+      "mode": "absolute",
+      "direction": "increase",
+      "applied_change": "+3.0 %",
+      "new_value": 97.78993038,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9475124577942418,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "humidity",
+      "delta": 5.0,
+      "mode": "absolute",
+      "direction": "decrease",
+      "applied_change": "-5.0 %",
+      "new_value": 89.78993038,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9241537516315107,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "humidity",
+      "delta": 5.0,
+      "mode": "absolute",
+      "direction": "increase",
+      "applied_change": "+5.0 %",
+      "new_value": 99.78993038,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9473571698202812,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "humidity",
+      "delta": 10.0,
+      "mode": "absolute",
+      "direction": "decrease",
+      "applied_change": "-10.0 %",
+      "new_value": 84.78993038,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9103675451617878,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "humidity",
+      "delta": 10.0,
+      "mode": "absolute",
+      "direction": "increase",
+      "applied_change": "+10.0 %",
+      "new_value": 100.0,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9473571698202812,
+      "supported": true,
+      "out_of_range_features": [
+        "humidity"
+      ]
+    },
+    {
+      "feature": "ph",
+      "delta": 0.1,
+      "mode": "absolute",
+      "direction": "decrease",
+      "applied_change": "-0.1 pH",
+      "new_value": 6.186515359,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "ph",
+      "delta": 0.1,
+      "mode": "absolute",
+      "direction": "increase",
+      "applied_change": "+0.1 pH",
+      "new_value": 6.386515359,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "ph",
+      "delta": 0.2,
+      "mode": "absolute",
+      "direction": "decrease",
+      "applied_change": "-0.2 pH",
+      "new_value": 6.086515359,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "ph",
+      "delta": 0.2,
+      "mode": "absolute",
+      "direction": "increase",
+      "applied_change": "+0.2 pH",
+      "new_value": 6.486515359,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "ph",
+      "delta": 0.3,
+      "mode": "absolute",
+      "direction": "decrease",
+      "applied_change": "-0.3 pH",
+      "new_value": 5.986515359,
+      "predicted_crop": "muskmelon",
+      "probability": 0.94757698012168,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "ph",
+      "delta": 0.3,
+      "mode": "absolute",
+      "direction": "increase",
+      "applied_change": "+0.3 pH",
+      "new_value": 6.586515359,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477163680866593,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "rainfall",
+      "delta": 0.05,
+      "mode": "relative",
+      "direction": "decrease",
+      "applied_change": "-0.05 (relative)",
+      "new_value": 21.884437785,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "rainfall",
+      "delta": 0.05,
+      "mode": "relative",
+      "direction": "increase",
+      "applied_change": "+0.05 (relative)",
+      "new_value": 24.188062815,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "rainfall",
+      "delta": 0.1,
+      "mode": "relative",
+      "direction": "decrease",
+      "applied_change": "-0.1 (relative)",
+      "new_value": 20.73262527,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "rainfall",
+      "delta": 0.1,
+      "mode": "relative",
+      "direction": "increase",
+      "applied_change": "+0.1 (relative)",
+      "new_value": 25.339875329999998,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "feature": "rainfall",
+      "delta": 0.2,
+      "mode": "relative",
+      "direction": "decrease",
+      "applied_change": "-0.2 (relative)",
+      "new_value": 18.42900024,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": [
+        "rainfall"
+      ]
+    },
+    {
+      "feature": "rainfall",
+      "delta": 0.2,
+      "mode": "relative",
+      "direction": "increase",
+      "applied_change": "+0.2 (relative)",
+      "new_value": 27.643500359999997,
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    }
+  ],
+  "joint_independent": {
+    "base_predicted_crop": "muskmelon",
+    "base_probability": 0.9477598833905394,
+    "n_samples": 500,
+    "label_retention_fraction": 1.0,
+    "crop_switch_fraction": 0.0,
+    "most_frequent_alternative_crops": [],
+    "top_class_probability_distribution": {
+      "mean": 0.8851693211789248,
+      "std": 0.1327471455098462,
+      "p10": 0.7551068505738079,
+      "median": 0.9396770577152403,
+      "p90": 0.9476033281239494
+    },
+    "unsupported_fraction": 0.0,
+    "mean_support_distance": 0.5316902413359023,
+    "all_valid_perturbations": {
+      "count": 500,
+      "label_retention_fraction": 1.0
+    },
+    "supported_perturbations": {
+      "count": 500,
+      "label_retention_fraction": 1.0,
+      "crop_switch_fraction": 0.0,
+      "most_frequent_alternative_crops": [
+        [
+          "muskmelon",
+          0
+        ]
+      ]
+    }
+  },
+  "joint_neighborhood": {
+    "base_predicted_crop": "muskmelon",
+    "base_probability": 0.9477598833905394,
+    "n_samples": 500,
+    "label_retention_fraction": 1.0,
+    "crop_switch_fraction": 0.0,
+    "most_frequent_alternative_crops": [],
+    "top_class_probability_distribution": {
+      "mean": 0.9477698606599725,
+      "std": 0.0005264706916723939,
+      "p10": 0.9476760584626133,
+      "median": 0.9478692974797406,
+      "p90": 0.9478692974797406
+    },
+    "unsupported_fraction": 0.0,
+    "mean_support_distance": 0.3158694867316246,
+    "all_valid_perturbations": {
+      "count": 500,
+      "label_retention_fraction": 1.0
+    },
+    "supported_perturbations": {
+      "count": 500,
+      "label_retention_fraction": 1.0,
+      "crop_switch_fraction": 0.0,
+      "most_frequent_alternative_crops": [
+        [
+          "muskmelon",
+          0
+        ]
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "scenario_key": "warmer",
+      "title": "Warmer conditions",
+      "hypothetical": true,
+      "exact_changes": [
+        {
+          "feature": "temperature",
+          "delta": 2.0,
+          "mode": "absolute",
+          "display": "+2.0 °C"
+        }
+      ],
+      "modified_input": {
+        "N": 106.0,
+        "P": 21.0,
+        "K": 52.0,
+        "temperature": 30.89578588,
+        "humidity": 94.78993038,
+        "ph": 6.286515359,
+        "rainfall": 23.0362503
+      },
+      "predicted_crop": "muskmelon",
+      "probability": 0.9470356540913348,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "scenario_key": "reduced_rainfall",
+      "title": "Reduced rainfall",
+      "hypothetical": true,
+      "exact_changes": [
+        {
+          "feature": "rainfall",
+          "delta": -0.2,
+          "mode": "relative",
+          "display": "-0.2 relative"
+        }
+      ],
+      "modified_input": {
+        "N": 106.0,
+        "P": 21.0,
+        "K": 52.0,
+        "temperature": 28.89578588,
+        "humidity": 94.78993038,
+        "ph": 6.286515359,
+        "rainfall": 27.643500359999997
+      },
+      "predicted_crop": "muskmelon",
+      "probability": 0.9477598833905394,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "scenario_key": "higher_humidity",
+      "title": "Higher humidity",
+      "hypothetical": true,
+      "exact_changes": [
+        {
+          "feature": "humidity",
+          "delta": 5.0,
+          "mode": "absolute",
+          "display": "+5.0 %"
+        }
+      ],
+      "modified_input": {
+        "N": 106.0,
+        "P": 21.0,
+        "K": 52.0,
+        "temperature": 28.89578588,
+        "humidity": 99.78993038,
+        "ph": 6.286515359,
+        "rainfall": 23.0362503
+      },
+      "predicted_crop": "muskmelon",
+      "probability": 0.9473571698202812,
+      "supported": true,
+      "out_of_range_features": []
+    },
+    {
+      "scenario_key": "warmer_drier",
+      "title": "Combined warmer and drier",
+      "hypothetical": true,
+      "exact_changes": [
+        {
+          "feature": "temperature",
+          "delta": 2.0,
+          "mode": "absolute",
+          "display": "+2.0 °C"
+        },
+        {
+          "feature": "rainfall",
+          "delta": -0.2,
+          "mode": "relative",
+          "display": "-0.2 relative"
+        }
+      ],
+      "modified_input": {
+        "N": 106.0,
+        "P": 21.0,
+        "K": 52.0,
+        "temperature": 30.89578588,
+        "humidity": 94.78993038,
+        "ph": 6.286515359,
+        "rainfall": 27.643500359999997
+      },
+      "predicted_crop": "muskmelon",
+      "probability": 0.9470356540913348,
+      "supported": true,
+      "out_of_range_features": []
+    }
+  ],
+  "preset_settings": {
+    "N": [
+      {
+        "delta": 0.05,
+        "mode": "relative"
+      },
+      {
+        "delta": 0.1,
+        "mode": "relative"
+      }
+    ],
+    "P": [
+      {
+        "delta": 0.05,
+        "mode": "relative"
+      },
+      {
+        "delta": 0.1,
+        "mode": "relative"
+      }
+    ],
+    "K": [
+      {
+        "delta": 0.05,
+        "mode": "relative"
+      },
+      {
+        "delta": 0.1,
+        "mode": "relative"
+      }
+    ],
+    "temperature": [
+      {
+        "delta": 1.0,
+        "mode": "absolute"
+      },
+      {
+        "delta": 2.0,
+        "mode": "absolute"
+      },
+      {
+        "delta": 3.0,
+        "mode": "absolute"
+      }
+    ],
+    "humidity": [
+      {
+        "delta": 3.0,
+        "mode": "absolute"
+      },
+      {
+        "delta": 5.0,
+        "mode": "absolute"
+      },
+      {
+        "delta": 10.0,
+        "mode": "absolute"
+      }
+    ],
+    "ph": [
+      {
+        "delta": 0.1,
+        "mode": "absolute"
+      },
+      {
+        "delta": 0.2,
+        "mode": "absolute"
+      },
+      {
+        "delta": 0.3,
+        "mode": "absolute"
+      }
+    ],
+    "rainfall": [
+      {
+        "delta": 0.05,
+        "mode": "relative"
+      },
+      {
+        "delta": 0.1,
+        "mode": "relative"
+      },
+      {
+        "delta": 0.2,
+        "mode": "relative"
+      }
+    ]
+  }
+}

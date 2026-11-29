@@ -1,0 +1,51 @@
+{
+  "method": "repeated permutation importance on validation data (10 repeats)",
+  "scoring": "macro F1",
+  "pipeline_level": true,
+  "repeats": 10,
+  "ranked_features": [
+    {
+      "feature": "humidity",
+      "label": "Humidity",
+      "importance_mean": 0.3720417129555983,
+      "importance_std": 0.013383861106437793
+    },
+    {
+      "feature": "K",
+      "label": "Potassium",
+      "importance_mean": 0.2931590923868853,
+      "importance_std": 0.01661968262148299
+    },
+    {
+      "feature": "N",
+      "label": "Nitrogen",
+      "importance_mean": 0.25524367586250934,
+      "importance_std": 0.014391966306580767
+    },
+    {
+      "feature": "P",
+      "label": "Phosphorus",
+      "importance_mean": 0.23868999951098724,
+      "importance_std": 0.012396519569134649
+    },
+    {
+      "feature": "rainfall",
+      "label": "Rainfall",
+      "importance_mean": 0.13325717652121524,
+      "importance_std": 0.00855399580662554
+    },
+    {
+      "feature": "temperature",
+      "label": "Temperature",
+      "importance_mean": 0.02079713779077691,
+      "importance_std": 0.005138490941246288
+    },
+    {
+      "feature": "ph",
+      "label": "Soil pH",
+      "importance_mean": 0.010894317419548915,
+      "importance_std": 0.004296276196442619
+    }
+  ],
+  "interpretation": "A drop in validation macro F1 when one original input is shuffled. It describes this model's behaviour, not a causal agronomic effect. Correlated features can share or hide importance."
+}

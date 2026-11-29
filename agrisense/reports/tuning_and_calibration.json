@@ -1,0 +1,167 @@
+{
+  "selection": {
+    "tuning_metric": "macro F1 (training cross-validation)",
+    "shortlist": [
+      "random_forest",
+      "gaussian_naive_bayes",
+      "decision_tree"
+    ],
+    "best_model": "random_forest",
+    "best_cv_f1": 0.9954492753623189,
+    "feature_set": "original"
+  },
+  "searches": [
+    {
+      "model": "random_forest",
+      "feature_set": "engineered",
+      "search_space": {
+        "classifier__n_estimators": [
+          "200",
+          "400"
+        ],
+        "classifier__max_depth": [
+          "None",
+          "12",
+          "20"
+        ],
+        "classifier__min_samples_leaf": [
+          "1",
+          "2"
+        ],
+        "classifier__max_features": [
+          "sqrt",
+          "0.5"
+        ]
+      },
+      "combinations": 24,
+      "before_tuning_cv_f1": 0.9954413149432912,
+      "after_tuning_cv_f1": 0.9954492753623189,
+      "gain": 7.960419027619459e-06,
+      "cv_f1_std_at_best": 0.002836705163213507,
+      "best_params": {
+        "classifier__max_depth": "None",
+        "classifier__max_features": "sqrt",
+        "classifier__min_samples_leaf": "2",
+        "classifier__n_estimators": "200"
+      }
+    },
+    {
+      "model": "gaussian_naive_bayes",
+      "feature_set": "original",
+      "search_space": {
+        "classifier__var_smoothing": [
+          "1e-09",
+          "1e-08",
+          "1e-07"
+        ]
+      },
+      "combinations": 3,
+      "before_tuning_cv_f1": 0.9939367588932806,
+      "after_tuning_cv_f1": 0.9939367588932806,
+      "gain": 0.0,
+      "cv_f1_std_at_best": 0.0038639283305403854,
+      "best_params": {
+        "classifier__var_smoothing": "1e-09"
+      }
+    },
+    {
+      "model": "decision_tree",
+      "feature_set": "original",
+      "search_space": {
+        "classifier__max_depth": [
+          "None",
+          "5",
+          "10",
+          "20"
+        ],
+        "classifier__min_samples_leaf": [
+          "1",
+          "2",
+          "5"
+        ]
+      },
+      "combinations": 12,
+      "before_tuning_cv_f1": 0.9855793508204576,
+      "after_tuning_cv_f1": 0.9855793508204576,
+      "gain": 0.0,
+      "cv_f1_std_at_best": 0.010865186044775465,
+      "best_params": {
+        "classifier__max_depth": "None",
+        "classifier__min_samples_leaf": "1"
+      }
+    }
+  ],
+  "calibration": {
+    "method": "sigmoid (Platt scaling) with 3-fold CV inside training partition",
+    "raw_validation_brier": 0.026856622066076006,
+    "calibrated_validation_brier": 0.019229585604716035,
+    "raw_validation_log_loss": 0.08155030759375002,
+    "calibrated_validation_log_loss": 0.08375051937446747,
+    "raw_validation_f1_macro": 0.9909034055375519,
+    "calibrated_validation_f1_macro": 0.9908691003415904,
+    "chosen": "sigmoid_calibrated",
+    "reason": "Sigmoid calibration reduced validation multiclass Brier score.",
+    "reliability_validation": [
+      {
+        "bin": "[0.0, 0.1)",
+        "count": 0,
+        "mean_confidence": null,
+        "observed_accuracy": null
+      },
+      {
+        "bin": "[0.1, 0.2)",
+        "count": 0,
+        "mean_confidence": null,
+        "observed_accuracy": null
+      },
+      {
+        "bin": "[0.2, 0.3)",
+        "count": 0,
+        "mean_confidence": null,
+        "observed_accuracy": null
+      },
+      {
+        "bin": "[0.3, 0.4)",
+        "count": 0,
+        "mean_confidence": null,
+        "observed_accuracy": null
+      },
+      {
+        "bin": "[0.4, 0.5)",
+        "count": 0,
+        "mean_confidence": null,
+        "observed_accuracy": null
+      },
+      {
+        "bin": "[0.5, 0.6)",
+        "count": 3,
+        "mean_confidence": 0.5288623495864623,
+        "observed_accuracy": 0.6666666666666666
+      },
+      {
+        "bin": "[0.6, 0.7)",
+        "count": 6,
+        "mean_confidence": 0.6338519311439146,
+        "observed_accuracy": 1.0
+      },
+      {
+        "bin": "[0.7, 0.8)",
+        "count": 5,
+        "mean_confidence": 0.7506442415324079,
+        "observed_accuracy": 0.6
+      },
+      {
+        "bin": "[0.8, 0.9)",
+        "count": 13,
+        "mean_confidence": 0.8689046808889649,
+        "observed_accuracy": 0.9230769230769231
+      },
+      {
+        "bin": "[0.9, 1.0)",
+        "count": 413,
+        "mean_confidence": 0.9443659575452729,
+        "observed_accuracy": 1.0
+      }
+    ]
+  }
+}

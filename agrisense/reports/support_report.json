@@ -1,0 +1,51 @@
+{
+  "method": "95th-percentile leave-one-out distance candidate, validated on validation partition",
+  "k": 5,
+  "loo_distance_summary": {
+    "min": 0.22550480185037897,
+    "median": 0.649031674485667,
+    "p90": 0.9751682616182439,
+    "p95": 1.1602152015308829,
+    "max": 1.5027441113928532
+  },
+  "validation_baseline_error": 0.00909090909090909,
+  "candidates": [
+    {
+      "quantile": 0.75,
+      "threshold": 0.7977130201209097,
+      "validation_coverage": 0.7772727272727272,
+      "validation_error_supported": 0.011695906432748537
+    },
+    {
+      "quantile": 0.85,
+      "threshold": 0.8916691259215165,
+      "validation_coverage": 0.8772727272727273,
+      "validation_error_supported": 0.010362694300518172
+    },
+    {
+      "quantile": 0.9,
+      "threshold": 0.9751682616182439,
+      "validation_coverage": 0.9113636363636364,
+      "validation_error_supported": 0.009975062344139696
+    },
+    {
+      "quantile": 0.95,
+      "threshold": 1.1602152015308829,
+      "validation_coverage": 0.9772727272727273,
+      "validation_error_supported": 0.009302325581395321
+    },
+    {
+      "quantile": 0.99,
+      "threshold": 1.3889264760835949,
+      "validation_coverage": 0.9931818181818182,
+      "validation_error_supported": 0.009153318077803174
+    }
+  ],
+  "chosen": {
+    "quantile": 0.99,
+    "threshold": 1.3889264760835949,
+    "validation_coverage": 0.9931818181818182,
+    "validation_error_supported": 0.009153318077803174
+  },
+  "note": "Support is a diagnostic based on the training sample only. It cannot guarantee correctness or detect every novel condition."
+}

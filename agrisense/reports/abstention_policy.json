@@ -1,0 +1,78 @@
+{
+  "selection_partition": "validation",
+  "metric": "macro F1 among accepted recommendations, coverage floor 0.50",
+  "grid_size": 72,
+  "chosen_thresholds": {
+    "min_probability": 0.3,
+    "min_margin": 0.05,
+    "min_neighbors": 2,
+    "max_neighbor_conflict": 0.7,
+    "min_stability": 0.6
+  },
+  "chosen_validation_coverage": 0.9659090909090909,
+  "chosen_validation_accepted_f1": 0.9952020202020203,
+  "chosen_validation_accepted_error": 0.004705882352941176,
+  "note": "Thresholds below are empirical decision gates fitted on the validation partition. They are neither agronomic thresholds nor measured risk levels.",
+  "evaluated_top": [
+    {
+      "thresholds": {
+        "min_probability": 0.3,
+        "min_margin": 0.05,
+        "min_neighbors": 2,
+        "max_neighbor_conflict": 0.7,
+        "min_stability": 0.6
+      },
+      "coverage": 0.9659090909090909,
+      "accepted_macro_f1": 0.9952020202020203,
+      "accepted_error": 0.004705882352941176
+    },
+    {
+      "thresholds": {
+        "min_probability": 0.3,
+        "min_margin": 0.05,
+        "min_neighbors": 3,
+        "max_neighbor_conflict": 0.7,
+        "min_stability": 0.6
+      },
+      "coverage": 0.9659090909090909,
+      "accepted_macro_f1": 0.9952020202020203,
+      "accepted_error": 0.004705882352941176
+    },
+    {
+      "thresholds": {
+        "min_probability": 0.3,
+        "min_margin": 0.1,
+        "min_neighbors": 2,
+        "max_neighbor_conflict": 0.7,
+        "min_stability": 0.6
+      },
+      "coverage": 0.9659090909090909,
+      "accepted_macro_f1": 0.9952020202020203,
+      "accepted_error": 0.004705882352941176
+    },
+    {
+      "thresholds": {
+        "min_probability": 0.3,
+        "min_margin": 0.1,
+        "min_neighbors": 3,
+        "max_neighbor_conflict": 0.7,
+        "min_stability": 0.6
+      },
+      "coverage": 0.9659090909090909,
+      "accepted_macro_f1": 0.9952020202020203,
+      "accepted_error": 0.004705882352941176
+    },
+    {
+      "thresholds": {
+        "min_probability": 0.3,
+        "min_margin": 0.2,
+        "min_neighbors": 2,
+        "max_neighbor_conflict": 0.7,
+        "min_stability": 0.6
+      },
+      "coverage": 0.9659090909090909,
+      "accepted_macro_f1": 0.9952020202020203,
+      "accepted_error": 0.004705882352941176
+    }
+  ]
+}

@@ -1,0 +1,998 @@
+{
+  "model_version": "agrisense-1.0.0",
+  "trained_at_utc": "2026-11-20T08:32:52.523743+00:00",
+  "seed": 42,
+  "example_input": {
+    "N": 95.0,
+    "P": 39.0,
+    "K": 29.0,
+    "temperature": 27.35152643,
+    "humidity": 55.99375012,
+    "ph": 7.13411409,
+    "rainfall": 148.98125249999995
+  },
+  "feature_order": [
+    "N",
+    "P",
+    "K",
+    "temperature",
+    "humidity",
+    "ph",
+    "rainfall"
+  ],
+  "feature_meta": {
+    "N": {
+      "label": "Nitrogen",
+      "unit": "dataset nutrient scale",
+      "description": "Soil nitrogen ratio as supplied by the dataset (no absolute unit documented)."
+    },
+    "P": {
+      "label": "Phosphorus",
+      "unit": "dataset nutrient scale",
+      "description": "Soil phosphorus ratio as supplied by the dataset (no absolute unit documented)."
+    },
+    "K": {
+      "label": "Potassium",
+      "unit": "dataset nutrient scale",
+      "description": "Soil potassium ratio as supplied by the dataset (no absolute unit documented)."
+    },
+    "temperature": {
+      "label": "Temperature",
+      "unit": "°C",
+      "description": "Air temperature in degrees Celsius (unit confirmed by dataset card)."
+    },
+    "humidity": {
+      "label": "Humidity",
+      "unit": "%",
+      "description": "Relative humidity in percent (unit confirmed by dataset card)."
+    },
+    "ph": {
+      "label": "Soil pH",
+      "unit": "pH",
+      "description": "Soil pH value as supplied by the dataset."
+    },
+    "rainfall": {
+      "label": "Rainfall",
+      "unit": "mm",
+      "description": "Rainfall in mm (unit confirmed by dataset card; the measurement time period is not documented, so we do not call it daily/monthly/annual)."
+    }
+  },
+  "physical_bounds": {
+    "N": [
+      0.0,
+      null
+    ],
+    "P": [
+      0.0,
+      null
+    ],
+    "K": [
+      0.0,
+      null
+    ],
+    "temperature": [
+      null,
+      null
+    ],
+    "humidity": [
+      0.0,
+      100.0
+    ],
+    "ph": [
+      0.0,
+      14.0
+    ],
+    "rainfall": [
+      0.0,
+      null
+    ]
+  },
+  "classes": [
+    "apple",
+    "banana",
+    "blackgram",
+    "chickpea",
+    "coconut",
+    "coffee",
+    "cotton",
+    "grapes",
+    "jute",
+    "kidneybeans",
+    "lentil",
+    "maize",
+    "mango",
+    "mothbeans",
+    "mungbean",
+    "muskmelon",
+    "orange",
+    "papaya",
+    "pigeonpeas",
+    "pomegranate",
+    "rice",
+    "watermelon"
+  ],
+  "dataset": {
+    "source": {
+      "name": "Crop Recommendation Dataset",
+      "author": "Atharva Ingle",
+      "url": "https://www.kaggle.com/datasets/atharvaingle/crop-recommendation-dataset",
+      "license": "Apache 2.0 (as stated on the Kaggle dataset card)",
+      "context": "Dataset card: built by augmenting datasets of rainfall, climate and fertilizer data available for India. It contains crop labels, not measured yield, profit or field trial outcomes.",
+      "documented_fields": {
+        "N": "ratio of Nitrogen content in soil (no absolute unit documented)",
+        "P": "ratio of Phosphorous content in soil (no absolute unit documented)",
+        "K": "ratio of Potassium content in soil (no absolute unit documented)",
+        "temperature": "temperature in degree Celsius",
+        "humidity": "relative humidity in %",
+        "ph": "pH value of the soil",
+        "rainfall": "rainfall in mm (measurement time period is not documented)"
+      }
+    },
+    "fingerprint": {
+      "path": "D:\\Clg_Project\\agrisense\\data\\Crop_recommendation.csv",
+      "bytes": 150034,
+      "sha256": "54a5a6e5408668e668667efc50de2fc867c1b875e0431b4f54dd331b0a109a4e"
+    },
+    "profile": {
+      "dimensions": {
+        "rows": 2200,
+        "columns": 8
+      },
+      "columns": [
+        "N",
+        "P",
+        "K",
+        "temperature",
+        "humidity",
+        "ph",
+        "rainfall",
+        "label"
+      ],
+      "dtypes": {
+        "N": "int64",
+        "P": "int64",
+        "K": "int64",
+        "temperature": "float64",
+        "humidity": "float64",
+        "ph": "float64",
+        "rainfall": "float64",
+        "label": "str"
+      },
+      "missing_values": {
+        "N": 0,
+        "P": 0,
+        "K": 0,
+        "temperature": 0,
+        "humidity": 0,
+        "ph": 0,
+        "rainfall": 0,
+        "label": 0
+      },
+      "duplicate_rows": 0,
+      "class_distribution": [
+        {
+          "crop": "apple",
+          "count": 100
+        },
+        {
+          "crop": "banana",
+          "count": 100
+        },
+        {
+          "crop": "blackgram",
+          "count": 100
+        },
+        {
+          "crop": "chickpea",
+          "count": 100
+        },
+        {
+          "crop": "coconut",
+          "count": 100
+        },
+        {
+          "crop": "coffee",
+          "count": 100
+        },
+        {
+          "crop": "cotton",
+          "count": 100
+        },
+        {
+          "crop": "grapes",
+          "count": 100
+        },
+        {
+          "crop": "jute",
+          "count": 100
+        },
+        {
+          "crop": "kidneybeans",
+          "count": 100
+        },
+        {
+          "crop": "lentil",
+          "count": 100
+        },
+        {
+          "crop": "maize",
+          "count": 100
+        },
+        {
+          "crop": "mango",
+          "count": 100
+        },
+        {
+          "crop": "mothbeans",
+          "count": 100
+        },
+        {
+          "crop": "mungbean",
+          "count": 100
+        },
+        {
+          "crop": "muskmelon",
+          "count": 100
+        },
+        {
+          "crop": "orange",
+          "count": 100
+        },
+        {
+          "crop": "papaya",
+          "count": 100
+        },
+        {
+          "crop": "pigeonpeas",
+          "count": 100
+        },
+        {
+          "crop": "pomegranate",
+          "count": 100
+        },
+        {
+          "crop": "rice",
+          "count": 100
+        },
+        {
+          "crop": "watermelon",
+          "count": 100
+        }
+      ],
+      "feature_summary": {
+        "N": {
+          "count": 2200,
+          "mean": 50.551818181818184,
+          "std": 36.9173338337566,
+          "min": 0.0,
+          "q1": 21.0,
+          "median": 37.0,
+          "q3": 84.25,
+          "max": 140.0
+        },
+        "P": {
+          "count": 2200,
+          "mean": 53.36272727272727,
+          "std": 32.98588273858715,
+          "min": 5.0,
+          "q1": 28.0,
+          "median": 51.0,
+          "q3": 68.0,
+          "max": 145.0
+        },
+        "K": {
+          "count": 2200,
+          "mean": 48.14909090909091,
+          "std": 50.64793054666013,
+          "min": 5.0,
+          "q1": 20.0,
+          "median": 32.0,
+          "q3": 49.0,
+          "max": 205.0
+        },
+        "temperature": {
+          "count": 2200,
+          "mean": 25.616243851779544,
+          "std": 5.063748599958843,
+          "min": 8.825674745,
+          "q1": 22.7693746325,
+          "median": 25.5986932,
+          "q3": 28.5616539325,
+          "max": 43.67549305
+        },
+        "humidity": {
+          "count": 2200,
+          "mean": 71.48177921778637,
+          "std": 22.263811589761083,
+          "min": 14.25803981,
+          "q1": 60.2619528025,
+          "median": 80.473145665,
+          "q3": 89.948770755,
+          "max": 99.98187601
+        },
+        "ph": {
+          "count": 2200,
+          "mean": 6.469480065256364,
+          "std": 0.7739376880298733,
+          "min": 3.504752314,
+          "q1": 5.97169279925,
+          "median": 6.42504527,
+          "q3": 6.923642621250002,
+          "max": 9.93509073
+        },
+        "rainfall": {
+          "count": 2200,
+          "mean": 103.46365541576817,
+          "std": 54.95838852487813,
+          "min": 20.21126747,
+          "q1": 64.55168599999999,
+          "median": 94.86762427,
+          "q3": 124.2675078,
+          "max": 298.5601175
+        }
+      },
+      "feature_ranges": {
+        "N": [
+          0.0,
+          140.0
+        ],
+        "P": [
+          5.0,
+          145.0
+        ],
+        "K": [
+          5.0,
+          205.0
+        ],
+        "temperature": [
+          8.825674745,
+          43.67549305
+        ],
+        "humidity": [
+          14.25803981,
+          99.98187601
+        ],
+        "ph": [
+          3.504752314,
+          9.93509073
+        ],
+        "rainfall": [
+          20.21126747,
+          298.5601175
+        ]
+      },
+      "correlation": {
+        "features": [
+          "N",
+          "P",
+          "K",
+          "temperature",
+          "humidity",
+          "ph",
+          "rainfall"
+        ],
+        "matrix": [
+          [
+            1.0,
+            -0.23145957738457262,
+            -0.14051183844915763,
+            0.026503796219081235,
+            0.19068837919787315,
+            0.0966828462224285,
+            0.05902022369254324
+          ],
+          [
+            -0.23145957738457262,
+            1.0,
+            0.736232217244661,
+            -0.12754112864533876,
+            -0.11873411647954892,
+            -0.13801889348863647,
+            -0.063839051330259
+          ],
+          [
+            -0.14051183844915763,
+            0.736232217244661,
+            1.0,
+            -0.16038713278089597,
+            0.1908588608364631,
+            -0.16950309817325426,
+            -0.05346135449256889
+          ],
+          [
+            0.026503796219081235,
+            -0.12754112864533876,
+            -0.16038713278089597,
+            1.0,
+            0.2053196766307067,
+            -0.017795017094562514,
+            -0.030083780898041278
+          ],
+          [
+            0.19068837919787315,
+            -0.11873411647954892,
+            0.1908588608364631,
+            0.2053196766307067,
+            1.0,
+            -0.008482538638190052,
+            0.09442305334855393
+          ],
+          [
+            0.0966828462224285,
+            -0.13801889348863647,
+            -0.16950309817325426,
+            -0.017795017094562514,
+            -0.008482538638190052,
+            1.0,
+            -0.1090694837028321
+          ],
+          [
+            0.05902022369254324,
+            -0.063839051330259,
+            -0.05346135449256889,
+            -0.030083780898041278,
+            0.09442305334855393,
+            -0.1090694837028321,
+            1.0
+          ]
+        ]
+      }
+    },
+    "cleaning_report": {
+      "fingerprint": {
+        "path": "D:\\Clg_Project\\agrisense\\data\\Crop_recommendation.csv",
+        "bytes": 150034,
+        "sha256": "54a5a6e5408668e668667efc50de2fc867c1b875e0431b4f54dd331b0a109a4e"
+      },
+      "source_columns": [
+        "N",
+        "P",
+        "K",
+        "temperature",
+        "humidity",
+        "ph",
+        "rainfall",
+        "label"
+      ],
+      "normalized_columns": [
+        "N",
+        "P",
+        "K",
+        "temperature",
+        "humidity",
+        "ph",
+        "rainfall",
+        "label"
+      ],
+      "rows_raw": 2200,
+      "rows_after_target_cleaning": 0,
+      "numeric_checks": {
+        "N": {
+          "non_numeric_count": 0,
+          "infinite_count": 0
+        },
+        "P": {
+          "non_numeric_count": 0,
+          "infinite_count": 0
+        },
+        "K": {
+          "non_numeric_count": 0,
+          "infinite_count": 0
+        },
+        "temperature": {
+          "non_numeric_count": 0,
+          "infinite_count": 0
+        },
+        "humidity": {
+          "non_numeric_count": 0,
+          "infinite_count": 0
+        },
+        "ph": {
+          "non_numeric_count": 0,
+          "infinite_count": 0
+        },
+        "rainfall": {
+          "non_numeric_count": 0,
+          "infinite_count": 0
+        }
+      },
+      "missing_values": {
+        "N": 0,
+        "P": 0,
+        "K": 0,
+        "temperature": 0,
+        "humidity": 0,
+        "ph": 0,
+        "rainfall": 0
+      },
+      "missing_target_rows_dropped": 0,
+      "physically_invalid_rows_removed": 0,
+      "conflicting_label_feature_rows_removed": 0,
+      "exact_duplicate_rows_removed": 0,
+      "rows_with_same_features_different_label": 0,
+      "duplicate_feature_rows_note": "Exact feature+label duplicates are removed before splitting so they cannot leak across partitions.",
+      "rows_modeling": 2200
+    }
+  },
+  "split": {
+    "strategy": "stratified 60/20/20, random_state=42",
+    "folds": 5,
+    "counts": {
+      "train": 1320,
+      "validation": 440,
+      "test": 440
+    }
+  },
+  "model_selection": {
+    "selection": {
+      "tuning_metric": "macro F1 (training cross-validation)",
+      "shortlist": [
+        "random_forest",
+        "gaussian_naive_bayes",
+        "decision_tree"
+      ],
+      "best_model": "random_forest",
+      "best_cv_f1": 0.9954492753623189,
+      "feature_set": "original"
+    },
+    "searches": [
+      {
+        "model": "random_forest",
+        "feature_set": "engineered",
+        "search_space": {
+          "classifier__n_estimators": [
+            "200",
+            "400"
+          ],
+          "classifier__max_depth": [
+            "None",
+            "12",
+            "20"
+          ],
+          "classifier__min_samples_leaf": [
+            "1",
+            "2"
+          ],
+          "classifier__max_features": [
+            "sqrt",
+            "0.5"
+          ]
+        },
+        "combinations": 24,
+        "before_tuning_cv_f1": 0.9954413149432912,
+        "after_tuning_cv_f1": 0.9954492753623189,
+        "gain": 7.960419027619459e-06,
+        "cv_f1_std_at_best": 0.002836705163213507,
+        "best_params": {
+          "classifier__max_depth": "None",
+          "classifier__max_features": "sqrt",
+          "classifier__min_samples_leaf": "2",
+          "classifier__n_estimators": "200"
+        }
+      },
+      {
+        "model": "gaussian_naive_bayes",
+        "feature_set": "original",
+        "search_space": {
+          "classifier__var_smoothing": [
+            "1e-09",
+            "1e-08",
+            "1e-07"
+          ]
+        },
+        "combinations": 3,
+        "before_tuning_cv_f1": 0.9939367588932806,
+        "after_tuning_cv_f1": 0.9939367588932806,
+        "gain": 0.0,
+        "cv_f1_std_at_best": 0.0038639283305403854,
+        "best_params": {
+          "classifier__var_smoothing": "1e-09"
+        }
+      },
+      {
+        "model": "decision_tree",
+        "feature_set": "original",
+        "search_space": {
+          "classifier__max_depth": [
+            "None",
+            "5",
+            "10",
+            "20"
+          ],
+          "classifier__min_samples_leaf": [
+            "1",
+            "2",
+            "5"
+          ]
+        },
+        "combinations": 12,
+        "before_tuning_cv_f1": 0.9855793508204576,
+        "after_tuning_cv_f1": 0.9855793508204576,
+        "gain": 0.0,
+        "cv_f1_std_at_best": 0.010865186044775465,
+        "best_params": {
+          "classifier__max_depth": "None",
+          "classifier__min_samples_leaf": "1"
+        }
+      }
+    ],
+    "calibration": {
+      "method": "sigmoid (Platt scaling) with 3-fold CV inside training partition",
+      "raw_validation_brier": 0.026856622066076006,
+      "calibrated_validation_brier": 0.019229585604716035,
+      "raw_validation_log_loss": 0.08155030759375002,
+      "calibrated_validation_log_loss": 0.08375051937446747,
+      "raw_validation_f1_macro": 0.9909034055375519,
+      "calibrated_validation_f1_macro": 0.9908691003415904,
+      "chosen": "sigmoid_calibrated",
+      "reason": "Sigmoid calibration reduced validation multiclass Brier score.",
+      "reliability_validation": [
+        {
+          "bin": "[0.0, 0.1)",
+          "count": 0,
+          "mean_confidence": null,
+          "observed_accuracy": null
+        },
+        {
+          "bin": "[0.1, 0.2)",
+          "count": 0,
+          "mean_confidence": null,
+          "observed_accuracy": null
+        },
+        {
+          "bin": "[0.2, 0.3)",
+          "count": 0,
+          "mean_confidence": null,
+          "observed_accuracy": null
+        },
+        {
+          "bin": "[0.3, 0.4)",
+          "count": 0,
+          "mean_confidence": null,
+          "observed_accuracy": null
+        },
+        {
+          "bin": "[0.4, 0.5)",
+          "count": 0,
+          "mean_confidence": null,
+          "observed_accuracy": null
+        },
+        {
+          "bin": "[0.5, 0.6)",
+          "count": 3,
+          "mean_confidence": 0.5288623495864623,
+          "observed_accuracy": 0.6666666666666666
+        },
+        {
+          "bin": "[0.6, 0.7)",
+          "count": 6,
+          "mean_confidence": 0.6338519311439146,
+          "observed_accuracy": 1.0
+        },
+        {
+          "bin": "[0.7, 0.8)",
+          "count": 5,
+          "mean_confidence": 0.7506442415324079,
+          "observed_accuracy": 0.6
+        },
+        {
+          "bin": "[0.8, 0.9)",
+          "count": 13,
+          "mean_confidence": 0.8689046808889649,
+          "observed_accuracy": 0.9230769230769231
+        },
+        {
+          "bin": "[0.9, 1.0)",
+          "count": 413,
+          "mean_confidence": 0.9443659575452729,
+          "observed_accuracy": 1.0
+        }
+      ]
+    }
+  },
+  "model_comparison": {
+    "cv": {
+      "folds": 5,
+      "shuffle": true,
+      "random_state": 42,
+      "partition": "training only"
+    },
+    "results": [
+      {
+        "model": "dummy_stratified",
+        "feature_set": "original",
+        "cv_f1_macro_mean": 0.04856020395941344,
+        "cv_f1_macro_std": 0.011396155908510026,
+        "cv_accuracy_mean": 0.04924242424242424,
+        "cv_accuracy_std": 0.012215542042876589,
+        "training_time_seconds": 0.003785228729248047,
+        "settings": "{'constant': None, 'random_state': 42, 'strategy': 'stratified'}"
+      },
+      {
+        "model": "logistic_regression",
+        "feature_set": "original",
+        "cv_f1_macro_mean": 0.9643198033118981,
+        "cv_f1_macro_std": 0.006198033563260445,
+        "cv_accuracy_mean": 0.9643939393939395,
+        "cv_accuracy_std": 0.006154574548966631,
+        "training_time_seconds": 0.04245157241821289,
+        "settings": "{'C': 1.0, 'class_weight': None, 'dual': False, 'fit_intercept': True, 'intercept_scaling': 1, 'l1_ratio': 0.0, 'max_iter': 2000, 'n_jobs': None, 'penalty': 'deprecated', 'random_state': 42, 'solver': 'lbfgs', 'tol': 0.0001, 'verbose': 0, 'warm_start': False}"
+      },
+      {
+        "model": "knn",
+        "feature_set": "original",
+        "cv_f1_macro_mean": 0.971062522896515,
+        "cv_f1_macro_std": 0.011551702589360238,
+        "cv_accuracy_mean": 0.9712121212121211,
+        "cv_accuracy_std": 0.011388860892706739,
+        "training_time_seconds": 0.006709671020507813,
+        "settings": "{'algorithm': 'auto', 'leaf_size': 30, 'metric': 'minkowski', 'metric_params': None, 'n_jobs': None, 'n_neighbors': 5, 'p': 2, 'weights': 'uniform'}"
+      },
+      {
+        "model": "decision_tree",
+        "feature_set": "original",
+        "cv_f1_macro_mean": 0.9855793508204576,
+        "cv_f1_macro_std": 0.010865186044775465,
+        "cv_accuracy_mean": 0.9856060606060606,
+        "cv_accuracy_std": 0.010820346103852792,
+        "training_time_seconds": 0.011382102966308594,
+        "settings": "{'ccp_alpha': 0.0, 'class_weight': None, 'criterion': 'gini', 'max_depth': None, 'max_features': None, 'max_leaf_nodes': None, 'min_impurity_decrease': 0.0, 'min_samples_leaf': 1, 'min_samples_split': 2, 'min_weight_fraction_leaf': 0.0, 'monotonic_cst': None, 'random_state': 42, 'splitter': 'best'}"
+      },
+      {
+        "model": "random_forest",
+        "feature_set": "original",
+        "cv_f1_macro_mean": 0.9954386798971779,
+        "cv_f1_macro_std": 0.002848060480505848,
+        "cv_accuracy_mean": 0.9954545454545455,
+        "cv_accuracy_std": 0.0028345889293741955,
+        "training_time_seconds": 0.7467784404754638,
+        "settings": "{'bootstrap': True, 'ccp_alpha': 0.0, 'class_weight': None, 'criterion': 'gini', 'max_depth': None, 'max_features': 'sqrt', 'max_leaf_nodes': None, 'max_samples': None, 'min_impurity_decrease': 0.0, 'min_samples_leaf': 1, 'min_samples_split': 2, 'min_weight_fraction_leaf': 0.0, 'monotonic_cst': None, 'n_estimators': 300, 'n_jobs': 1, 'oob_score': False, 'random_state': 42, 'verbose': 0, 'warm_start': False}"
+      },
+      {
+        "model": "svc",
+        "feature_set": "original",
+        "cv_f1_macro_mean": 0.971007000904234,
+        "cv_f1_macro_std": 0.011132048869761933,
+        "cv_accuracy_mean": 0.9712121212121213,
+        "cv_accuracy_std": 0.010873257647278268,
+        "training_time_seconds": 0.027254295349121094,
+        "settings": "{'C': 1.0, 'break_ties': False, 'cache_size': 200, 'class_weight': None, 'coef0': 0.0, 'decision_function_shape': 'ovr', 'degree': 3, 'gamma': 'scale', 'kernel': 'rbf', 'max_iter': -1, 'probability': 'deprecated', 'random_state': 42, 'shrinking': True, 'tol': 0.001, 'verbose': False}"
+      },
+      {
+        "model": "gaussian_naive_bayes",
+        "feature_set": "original",
+        "cv_f1_macro_mean": 0.9939367588932806,
+        "cv_f1_macro_std": 0.0038639283305403854,
+        "cv_accuracy_mean": 0.9939393939393939,
+        "cv_accuracy_std": 0.0038628935709036213,
+        "training_time_seconds": 0.007395267486572266,
+        "settings": "{'priors': None, 'var_smoothing': 1e-09}"
+      },
+      {
+        "model": "dummy_stratified",
+        "feature_set": "engineered",
+        "cv_f1_macro_mean": 0.04856020395941344,
+        "cv_f1_macro_std": 0.011396155908510026,
+        "cv_accuracy_mean": 0.04924242424242424,
+        "cv_accuracy_std": 0.012215542042876589,
+        "training_time_seconds": 0.006059455871582031,
+        "settings": "{'constant': None, 'random_state': 42, 'strategy': 'stratified'}"
+      },
+      {
+        "model": "logistic_regression",
+        "feature_set": "engineered",
+        "cv_f1_macro_mean": 0.9651607364967049,
+        "cv_f1_macro_std": 0.006688592988318801,
+        "cv_accuracy_mean": 0.9651515151515152,
+        "cv_accuracy_std": 0.006516913081092894,
+        "training_time_seconds": 0.053640556335449216,
+        "settings": "{'C': 1.0, 'class_weight': None, 'dual': False, 'fit_intercept': True, 'intercept_scaling': 1, 'l1_ratio': 0.0, 'max_iter': 2000, 'n_jobs': None, 'penalty': 'deprecated', 'random_state': 42, 'solver': 'lbfgs', 'tol': 0.0001, 'verbose': 0, 'warm_start': False}"
+      },
+      {
+        "model": "knn",
+        "feature_set": "engineered",
+        "cv_f1_macro_mean": 0.95749002447585,
+        "cv_f1_macro_std": 0.010059750024905445,
+        "cv_accuracy_mean": 0.9575757575757576,
+        "cv_accuracy_std": 0.009993110574449172,
+        "training_time_seconds": 0.009873914718627929,
+        "settings": "{'algorithm': 'auto', 'leaf_size': 30, 'metric': 'minkowski', 'metric_params': None, 'n_jobs': None, 'n_neighbors': 5, 'p': 2, 'weights': 'uniform'}"
+      },
+      {
+        "model": "decision_tree",
+        "feature_set": "engineered",
+        "cv_f1_macro_mean": 0.9832644075292297,
+        "cv_f1_macro_std": 0.00784987622154389,
+        "cv_accuracy_mean": 0.9833333333333334,
+        "cv_accuracy_std": 0.0077997198037780225,
+        "training_time_seconds": 0.014115524291992188,
+        "settings": "{'ccp_alpha': 0.0, 'class_weight': None, 'criterion': 'gini', 'max_depth': None, 'max_features': None, 'max_leaf_nodes': None, 'min_impurity_decrease': 0.0, 'min_samples_leaf': 1, 'min_samples_split': 2, 'min_weight_fraction_leaf': 0.0, 'monotonic_cst': None, 'random_state': 42, 'splitter': 'best'}"
+      },
+      {
+        "model": "random_forest",
+        "feature_set": "engineered",
+        "cv_f1_macro_mean": 0.9954413149432912,
+        "cv_f1_macro_std": 0.0028452628132243744,
+        "cv_accuracy_mean": 0.9954545454545454,
+        "cv_accuracy_std": 0.0028345889293741955,
+        "training_time_seconds": 0.8066446781158447,
+        "settings": "{'bootstrap': True, 'ccp_alpha': 0.0, 'class_weight': None, 'criterion': 'gini', 'max_depth': None, 'max_features': 'sqrt', 'max_leaf_nodes': None, 'max_samples': None, 'min_impurity_decrease': 0.0, 'min_samples_leaf': 1, 'min_samples_split': 2, 'min_weight_fraction_leaf': 0.0, 'monotonic_cst': None, 'n_estimators': 300, 'n_jobs': 1, 'oob_score': False, 'random_state': 42, 'verbose': 0, 'warm_start': False}"
+      },
+      {
+        "model": "svc",
+        "feature_set": "engineered",
+        "cv_f1_macro_mean": 0.9696417982544464,
+        "cv_f1_macro_std": 0.01143755062395186,
+        "cv_accuracy_mean": 0.9696969696969697,
+        "cv_accuracy_std": 0.011236664374387358,
+        "training_time_seconds": 0.028092432022094726,
+        "settings": "{'C': 1.0, 'break_ties': False, 'cache_size': 200, 'class_weight': None, 'coef0': 0.0, 'decision_function_shape': 'ovr', 'degree': 3, 'gamma': 'scale', 'kernel': 'rbf', 'max_iter': -1, 'probability': 'deprecated', 'random_state': 42, 'shrinking': True, 'tol': 0.001, 'verbose': False}"
+      },
+      {
+        "model": "gaussian_naive_bayes",
+        "feature_set": "engineered",
+        "cv_f1_macro_mean": 0.99166139657444,
+        "cv_f1_macro_std": 0.00283494225497698,
+        "cv_accuracy_mean": 0.9916666666666668,
+        "cv_accuracy_std": 0.002834588929374195,
+        "training_time_seconds": 0.010340070724487305,
+        "settings": "{'priors': None, 'var_smoothing': 1e-09}"
+      }
+    ],
+    "best_original": {
+      "model": "random_forest",
+      "feature_set": "original",
+      "cv_f1_macro_mean": 0.9954386798971779,
+      "cv_f1_macro_std": 0.002848060480505848,
+      "cv_accuracy_mean": 0.9954545454545455,
+      "cv_accuracy_std": 0.0028345889293741955,
+      "training_time_seconds": 0.7467784404754638,
+      "settings": "{'bootstrap': True, 'ccp_alpha': 0.0, 'class_weight': None, 'criterion': 'gini', 'max_depth': None, 'max_features': 'sqrt', 'max_leaf_nodes': None, 'max_samples': None, 'min_impurity_decrease': 0.0, 'min_samples_leaf': 1, 'min_samples_split': 2, 'min_weight_fraction_leaf': 0.0, 'monotonic_cst': None, 'n_estimators': 300, 'n_jobs': 1, 'oob_score': False, 'random_state': 42, 'verbose': 0, 'warm_start': False}"
+    },
+    "best_engineered": {
+      "model": "random_forest",
+      "feature_set": "engineered",
+      "cv_f1_macro_mean": 0.9954413149432912,
+      "cv_f1_macro_std": 0.0028452628132243744,
+      "cv_accuracy_mean": 0.9954545454545454,
+      "cv_accuracy_std": 0.0028345889293741955,
+      "training_time_seconds": 0.8066446781158447,
+      "settings": "{'bootstrap': True, 'ccp_alpha': 0.0, 'class_weight': None, 'criterion': 'gini', 'max_depth': None, 'max_features': 'sqrt', 'max_leaf_nodes': None, 'max_samples': None, 'min_impurity_decrease': 0.0, 'min_samples_leaf': 1, 'min_samples_split': 2, 'min_weight_fraction_leaf': 0.0, 'monotonic_cst': None, 'n_estimators': 300, 'n_jobs': 1, 'oob_score': False, 'random_state': 42, 'verbose': 0, 'warm_start': False}"
+    },
+    "engineered_feature_gain": 2.635046113308448e-06,
+    "keep_engineered_features": false,
+    "decision_note": "Engineered nutrient ratios are retained only when mean CV macro F1 improves by more than 0.001; otherwise the seven original inputs are kept for interpretability.",
+    "chosen": {
+      "model": "random_forest",
+      "feature_set": "original",
+      "cv_f1_macro_mean": 0.9954386798971779,
+      "cv_f1_macro_std": 0.002848060480505848,
+      "cv_accuracy_mean": 0.9954545454545455,
+      "cv_accuracy_std": 0.0028345889293741955,
+      "training_time_seconds": 0.7467784404754638,
+      "settings": "{'bootstrap': True, 'ccp_alpha': 0.0, 'class_weight': None, 'criterion': 'gini', 'max_depth': None, 'max_features': 'sqrt', 'max_leaf_nodes': None, 'max_samples': None, 'min_impurity_decrease': 0.0, 'min_samples_leaf': 1, 'min_samples_split': 2, 'min_weight_fraction_leaf': 0.0, 'monotonic_cst': None, 'n_estimators': 300, 'n_jobs': 1, 'oob_score': False, 'random_state': 42, 'verbose': 0, 'warm_start': False}"
+    }
+  },
+  "abstention_thresholds": {
+    "min_probability": 0.3,
+    "min_margin": 0.05,
+    "min_neighbors": 2,
+    "max_neighbor_conflict": 0.7,
+    "min_stability": 0.6
+  },
+  "abstention_note": "Empirical validation-derived gates; not agronomic limits or risk guarantees.",
+  "support_detector": {
+    "k": 5,
+    "threshold": 1.3889264760835949,
+    "method": "scaled k-NN distance learned on training rows only"
+  },
+  "robustness_config": {
+    "default_simulations": 500,
+    "max_simulations": 2000,
+    "decision_stability_simulations": 32,
+    "presets": {
+      "N": [
+        {
+          "delta": 0.05,
+          "mode": "relative"
+        },
+        {
+          "delta": 0.1,
+          "mode": "relative"
+        }
+      ],
+      "P": [
+        {
+          "delta": 0.05,
+          "mode": "relative"
+        },
+        {
+          "delta": 0.1,
+          "mode": "relative"
+        }
+      ],
+      "K": [
+        {
+          "delta": 0.05,
+          "mode": "relative"
+        },
+        {
+          "delta": 0.1,
+          "mode": "relative"
+        }
+      ],
+      "temperature": [
+        {
+          "delta": 1.0,
+          "mode": "absolute"
+        },
+        {
+          "delta": 2.0,
+          "mode": "absolute"
+        },
+        {
+          "delta": 3.0,
+          "mode": "absolute"
+        }
+      ],
+      "humidity": [
+        {
+          "delta": 3.0,
+          "mode": "absolute"
+        },
+        {
+          "delta": 5.0,
+          "mode": "absolute"
+        },
+        {
+          "delta": 10.0,
+          "mode": "absolute"
+        }
+      ],
+      "ph": [
+        {
+          "delta": 0.1,
+          "mode": "absolute"
+        },
+        {
+          "delta": 0.2,
+          "mode": "absolute"
+        },
+        {
+          "delta": 0.3,
+          "mode": "absolute"
+        }
+      ],
+      "rainfall": [
+        {
+          "delta": 0.05,
+          "mode": "relative"
+        },
+        {
+          "delta": 0.1,
+          "mode": "relative"
+        },
+        {
+          "delta": 0.2,
+          "mode": "relative"
+        }
+      ]
+    }
+  },
+  "package_versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scikit-learn": "not installed",
+    "joblib": "1.6.0",
+    "fastapi": "0.165.0",
+    "pydantic": "2.14.4",
+    "matplotlib": "3.11.2",
+    "python": "3.14.7"
+  },
+  "limitations": [
+    "Dataset supplies crop labels, not yield, profit or field-trial outcomes.",
+    "Random-split performance does not establish performance on unseen farms, locations or future seasons.",
+    "High or stable model probability can still be wrong.",
+    "Statistical support is a diagnostic, not agronomic validation."
+  ]
+}

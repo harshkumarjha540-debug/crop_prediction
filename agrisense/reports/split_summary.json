@@ -1,0 +1,11 @@
+{
+  "strategy": "stratified 60% train / 20% validation / 20% test",
+  "random_state": 42,
+  "exact_duplicates_removed_before_split": true,
+  "row_counts": {
+    "train": 1320,
+    "test": 440,
+    "validation": 440
+  },
+  "policy": "The validation partition is used for model, calibration and abstention-threshold decisions. The test partition is frozen until all choices are fixed."
+}
