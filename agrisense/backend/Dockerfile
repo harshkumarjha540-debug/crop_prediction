@@ -1,3 +1,15 @@
+# --- Stage 1: build the React frontend so one service can serve the whole app ---
+FROM node:24-alpine AS frontend-build
+
+WORKDIR /app
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+# Empty means the browser calls the same-origin /api, served by FastAPI below.
+ENV VITE_API_BASE_URL=""
+RUN npm run build
+
+# --- Stage 2: FastAPI backend + bundled frontend ---
 FROM python:3.14-slim
 
 WORKDIR /app
@@ -5,7 +17,8 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app \
-    AGRISENSE_MODEL_PATH=/app/models/inference_bundle.joblib
+    AGRISENSE_MODEL_PATH=/app/models/inference_bundle.joblib \
+    AGRISENSE_FRONTEND_DIR=/app/frontend_dist
 
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
@@ -15,6 +28,7 @@ COPY ml ./ml
 COPY models ./models
 COPY reports ./reports
 COPY data ./data
+COPY --from=frontend-build /app/dist ./frontend_dist
 
 EXPOSE 8000
 

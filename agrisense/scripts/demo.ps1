@@ -1,5 +1,5 @@
 <#
-  Short college-demo launcher for AgriSense.
+  Short eight-route launcher for AgriSense.
   Run from any directory: powershell -ExecutionPolicy Bypass -File scripts\demo.ps1
 #>
 $root = Split-Path -Parent $PSScriptRoot
@@ -21,6 +21,7 @@ Start-Process -FilePath 'cmd.exe' `
 
 Write-Host "Waiting for the frontend to become ready..." -ForegroundColor Yellow
 Start-Sleep -Seconds 6
-Start-Process 'http://localhost:5173/demo'
+Start-Process 'http://localhost:5173/'
 
-Write-Host "Walkthrough: /demo -> /predict -> /target -> /fields -> /compare -> /report" -ForegroundColor Cyan
+Write-Host "Walkthrough: / -> /classify -> /location -> /fertilizer -> /importance -> /robustness -> /guidance -> /help" -ForegroundColor Cyan
+Write-Host "Language: switch in the header, refresh to confirm persistence, then change back to English." -ForegroundColor Cyan

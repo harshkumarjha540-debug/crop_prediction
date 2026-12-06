@@ -1,0 +1,26 @@
+# Render Blueprint — deploys AgriSense as ONE Docker web service.
+#
+# The React app is built inside the image (see agrisense/backend/Dockerfile) and
+# served by FastAPI on the same origin as /api. Same-origin keeps login session
+# cookies working with no CORS or third-party-cookie problems.
+#
+# After creating the Blueprint, Render prompts for AGRISENSE_DATABASE_URL.
+# Paste a Neon Postgres connection string, for example:
+#   postgresql://USER:PASSWORD@ep-xxxx-pooler.region.aws.neon.tech/neondb?sslmode=require
+services:
+  - type: web
+    name: agrisense
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./agrisense/backend/Dockerfile
+    dockerContext: ./agrisense
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: AGRISENSE_ENVIRONMENT
+        value: production
+      - key: AGRISENSE_SESSION_SECRET
+        generateValue: true
+      - key: AGRISENSE_DATABASE_URL
+        sync: false

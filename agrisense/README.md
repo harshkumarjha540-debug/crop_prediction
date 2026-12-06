@@ -1,68 +1,88 @@
-# AgriSense — Crop Suitability Under Changing Soil and Weather Conditions
+# AgriSense — crop evidence dashboard and farmer tools
 
-A complete, reproducible college ML project: a **real trained classifier**, a **FastAPI** inference
-service, and a **React/TypeScript** dashboard. The system predicts crop labels from seven soil and
-weather measurements, ranks alternatives, and explicitly reports when evidence is weak.
+A reproducible college ML project: a **real trained classifier**, a read-only **FastAPI** service,
+and a **React (JavaScript)** site with eight analysis routes plus per-crop detail pages. The original
+five evidence pages are kept intact; farmer-facing language, location, fertilizer and Help pages are
+added around them. The system accepts seven soil/weather measurements, shows model evidence, and says
+**“Insufficient evidence for a confident recommendation”** when the decision gates do not support a
+confident output.
 
 > **Scientific boundary:** this is classification from historical dataset labels. A model probability
-> is **not** a measured probability of crop survival, yield, profitability or agronomic suitability.
-> The robustness lab studies sensitivity to changed measurements; it does **not** forecast future
-> climate or prove climate-change resilience.
+> is **not** a measured probability of crop survival, yield, profit or agronomic suitability.
+> “Commonly grown here” comes from published district crop-area statistics, not from the classifier.
+> Robustness results are hypothetical sensitivity checks, not accuracy or future climate forecasts.
 
 ---
 
-## 1. What is implemented
+## 1. User-facing routes
 
-| Area | Deliverable |
-|---|---|
-| Data | Configurable CSV loader, schema validation, profiling, fingerprint, duplicate/conflict checks |
-| ML | 60/20/20 stratified split, leakage-safe pipelines, 7-model CV comparison, GridSearchCV, sigmoid calibration, repeated permutation importance |
-| Trust | Training-only scaled k-NN support detector, validation-chosen abstention thresholds, perturbation stability |
-| Backend | FastAPI with typed schemas, CORS, request limits, structured logs, auto docs, live pincode/mandi lookups and a profit-advisor endpoint |
-| Frontend | Fourteen responsive pages including guided examples, evidence, measurement checks and a location-aware profit advisor; real charts, real API responses, loading/error/model-missing states |
-| Experiments | Target crop search, nearest training evidence, uncertainty-range ranking, dataset-derived fertilizer focus, browser-local notebook, comparison workspace, printable report and guided demo |
-| Tests | pytest (data/model/API/new experiments) + Vitest (API client, saved records, prediction UI, responsive layout) |
-| Deployment | Backend and frontend Dockerfiles, Docker Compose with single-origin nginx proxy, Render path |
-| Docs | This README, `PROJECT_REPORT.md`, `ARCHITECTURE.md`, `STAGE_CHECKLIST.md`, `data/DATASET.md` |
+| Route | Deliverable | Real evidence source |
+|---|---|---|
+| `/` | **Dashboard** — guest-accessible project overview, login CTA for guests, and signed-in user summary with latest recommendation | `/api/auth/me`, `/api/metadata`, `/api/metrics` |
+| `/register` | **Register** — create a user account with server-side validation and hashed password storage | `/api/auth/register` |
+| `/login` | **Login** — session-based sign-in; guest recommendation CTA returns here and resumes `/recommend` after login | `/api/auth/login` |
+| `/recommend` | **Crop recommendation** — auth-required form submission that predicts crop, saves input/prediction to MySQL, and updates UI without full reload | `/api/predict`, `/api/auth/me` |
+| `/history` | **My History** — auth-required per-user recommendation history with helpful empty state | `/api/recommendations/history` |
+| `/classify` | **Legacy route** — redirects to `/recommend` | — |
+| `/crops/:cropSlug` | **Crop details** — a credited photo and plain-language origin, growing conditions, NPK roles, planting/harvest, uses and references for each saved class; reached by “View Details” beside a predicted crop | Bundled crop guide (`frontend/src/data/cropDetails.js`) and cited agricultural sources |
+| `/location` | **Find crops by area** — searches village/town/district/six-digit PIN, asks for a season, and shows locally common crops with reasons and sources | `/api/location/search`, `/api/location/crops` |
+| `/fertilizer` | **Fertilizer guidance** — uses crop, stage, location, unit-labelled soil test and weather timing; withholds unsupported rates | `/api/fertilizer-guidance`, `/api/location/weather` |
+
+| `/guidance` | **When to abstain** — plain-language explanation of low confidence, close predictions, unfamiliar inputs, unstable results and invalid data | Frozen gates from `/api/metadata` and `/api/metrics` |
+| `/help` | **How to use** — plain-language guide in all six languages, with one labelled example and low-confidence behaviour | Translated UI guide |
+
+The language selector is in both the desktop header and the mobile header/menu area. It offers
+English, हिन्दी, বাংলা, मराठी, తెలుగు and தமிழ், shows each language in its own script, translates
+navigation, forms, results, errors, sources and Help, and persists the choice in local storage.
+Changing language keeps entered values. Unknown frontend routes redirect to `/`; removed API paths
+return `404`.
 
 ---
 
 ## 2. Repository structure
 
-```
+```text
 agrisense/
   backend/
-    app/{main.py,config.py,schemas.py,inference.py,market.py}
+    app/{main.py, config.py, schemas.py, inference.py, geo.py, fertilizer.py}
     Dockerfile
   frontend/
-    src/{api.ts,types.ts,pages,components,hooks.ts,lib}
+    src/
+      pages/{Dashboard, Classifier, CropDetails, Location, Fertilizer,
+             Guidance, Help}.jsx
+      components/{Layout, LanguageSelector, FeatureForm, SourceList, ui}.jsx
+      i18n/{translations.js, names.js, index.jsx, locales/}
+      state/AnalysisContext.jsx
+      data/{cropDetails.js, cropPhotos.js}
+      lib/{validation, interpretation, cropKey}.js
+      api.js, App.jsx
     Dockerfile, nginx.conf, package.json
   ml/
     config.py, data.py, features.py, experiments.py, tuning.py,
-    evaluate.py, support.py, policy.py, robustness.py, eda.py, train.py,
-    search.py, evidence.py, measurement.py, fertilizer.py
-  scripts/
-    demo.ps1 (short college-demo launcher)
+    evaluate.py, support.py, policy.py, robustness.py, eda.py, train.py
+  scripts/{demo.ps1, build_geo_data.py}
   data/
     Crop_recommendation.csv, DATASET.md, splits.csv
-  models/
-    inference_bundle.joblib, metadata.json, metrics.json, feature_importance.json
-  reports/
-    dataset_profile.json, eda.json, model_comparison.json,
-    tuning_and_calibration.json, support_report.json, abstention_policy.json,
-    validation_metrics.json, test_metrics.json, abstention_evaluation.json,
-    robustness_report.json, training_log.txt, figures/
+    geo/{place_index.json, district_crop_summary.json,
+         india-postal-lgd-mapping.csv, upag_district_crop_area_raw.csv}
+    agronomy/fertilizer_guidance.json
+  models/inference_bundle.joblib, metadata.json, metrics.json, feature_importance.json
+  reports/  # training/evaluation artifacts, not user-facing pages
   notebooks/EDA.ipynb
   tests/
   requirements.txt, docker-compose.yml, .env.example
-  README.md, PROJECT_REPORT.md, ARCHITECTURE.md, STAGE_CHECKLIST.md
+  README.md, ARCHITECTURE.md
 ```
 
-Generated reports are kept separate from application source code.
+Training code and artifacts are retained so the bundle can be rebuilt. Public API routes are
+read-only; no route trains a model or serves generated figures. The geo data is generated once and
+bundled offline; only the optional weather lookup makes a live network request.
 
 ---
 
-## 3. Dataset
+## 3. Dataset and offline data sources
+
+### 3.1 Classifier dataset
 
 The supplied Kaggle CSV is copied to `data/Crop_recommendation.csv`. Observed directly:
 
@@ -71,61 +91,100 @@ The supplied Kaggle CSV is copied to `data/Crop_recommendation.csv`. Observed di
 - **0 missing values**, **0 exact duplicates**, **0 conflicting feature-label rows**
 - SHA-256: `54a5a6e5408668e668667efc50de2fc867c1b875e0431b4f54dd331b0a109a4e`
 
-Units follow the source data card: °C, %, pH and mm. Nutrients remain on the **dataset nutrient
-scale** — no mg/kg or kg/ha is invented, and rainfall has no invented time period. See
-`data/DATASET.md` for full provenance and caveats.
+N/P/K stay on the **dataset nutrient scale** — no mg/kg or kg/ha is invented. Temperature is °C,
+humidity is %, pH is a pH value and rainfall is mm; the rainfall **measurement time period is not
+documented**, so daily weather forecasts are never passed into this field. The dataset contains
+crop labels, not field trials, yield or survival outcomes. See `data/DATASET.md`.
 
-If the CSV is unavailable, place it at `data/Crop_recommendation.csv` or set
-`AGRISENSE_DATASET` to its absolute path. **No synthetic data is generated.**
+If the CSV is unavailable, place it at `data/Crop_recommendation.csv` or set `AGRISENSE_DATASET`
+to its absolute path. **No synthetic data is generated.**
+
+### 3.2 Location lookup
+
+| Source | Coverage and use | Licence |
+|---|---|---|
+| [India Postal Pincode Dataset](https://github.com/bilal-webdev/india-postal-pincode-dataset) | 13,653 place names and 18,839 PIN records; every village/town/block/district/state entry is searchable and carries its district LGD code. Ambiguous block names are shown for confirmation. | MIT |
+| [Crop-wise Area, Production & Yield (UPAG)](https://ckandev.indiadataportal.com/dataset/area-production-yield-apy), DES, Ministry of Agriculture & Farmers Welfare | Recent years 2021-22 to 2024-25; Kharif/Rabi/Summer; average reported hectares per district-season; top six crops kept. 652 districts in the bundled summary. | Open Data Commons Attribution |
+
+`scripts/build_geo_data.py` reproduces `data/geo/`. Re-run it when refreshing the bundled sources.
+UPAG rows are joined to postal district LGD codes by normalized **state + district name**; the UPAG
+`district_code` column is a different numbering system and is never used as the API key. 99 UPAG
+district names have no unique postal match and are excluded from the crop summary rather than being
+attached to the wrong district. Location crops are labelled **“Commonly grown here”**, include a
+short area/share reason and a source citation, and are never presented as classifier predictions or
+validated agronomic rankings. A valid PIN or place without a matched UPAG row still resolves to its
+district/state and reports that crop data is unavailable instead of inventing crops.
+
+### 3.3 Weather context
+
+Weather uses the keyless [Open-Meteo Geocoding and Forecast APIs](https://open-meteo.com/en/docs)
+(OpenMeteo GmbH, CC BY 4.0, free non-commercial use, rate-limited). The API requests current
+temperature/humidity and three daily precipitation values for Asia/Kolkata, caches each location
+for 30 minutes, and displays the source and observation date. Weather is used **only** to time
+fertilizer application; it never enters the model's rainfall field. If geocoding is ambiguous or the
+service is unavailable, the form asks the user to enter weather manually.
+
+### 3.4 Fertilizer guidance
+
+`data/agronomy/fertilizer_guidance.json` contains source-cited rules from TNAU soil ratings and crop
+guides and ICAR-published wheat/maize guidance. Soil N/P/K must use explicit **kg/ha** units; the
+model's undocumented nutrient scale is not accepted as a fertilizer soil-test unit. A numeric rate
+is shown only for `rice|tamil nadu`, `ragi|tamil nadu`, `wheat|national` and `maize|national` when
+the unit and all N/P/K values are present. Unsupported crop/region combinations, missing units and
+missing values withhold the rate and list exactly what to check next. Every recommendation is
+accompanied by its publisher, title, URL and what it was used for.
 
 ---
 
-## 4. Setup (local)
+## 4. Setup
 
-Python 3.14 and Node 24 were used during development.
+Python 3.14 and Node 24 were used during development. From `D:\Clg_Project\agrisense`:
 
 ```powershell
-cd D:\Clg_Project\agrisense
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+python -m venv venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 ```
+
+The second command above preserves an alternate `venv` directory name if that is your local
+convention; all commands below use `.venv`. Exact package versions are pinned in `requirements.txt`
+and recorded in `models/metadata.json` (`package_versions`).
 
 macOS/Linux equivalent:
 
 ```bash
-cd agrisense
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Exact package versions actually used are pinned in `requirements.txt` and recorded in
-`models/metadata.json` (`package_versions`).
+Frontend install:
+
+```powershell
+cd frontend
+npm install
+```
 
 ---
 
-## 5. Train the model (one command)
+## 5. Train the model
 
 ```powershell
 # from D:\Clg_Project\agrisense
-
+.\.venv\Scripts\python.exe -m ml.train
 ```
 
-```bash
-python -m ml.train
-```
+This workflow verifies the dataset → writes EDA → makes the reproducible split → compares seven
+classifiers → tunes with GridSearchCV → fits sigmoid calibration → fits the support detector →
+selects validation thresholds → computes permutation importance and robustness experiments → saves
+and reload-checks the joblib bundle → evaluates the frozen system on the held-out test partition.
 
-This single workflow: verifies the dataset → writes EDA → makes the reproducible split →
-compares seven classifiers (original and engineered feature sets) → tunes with GridSearchCV →
-fits sigmoid calibration → fits the support detector → selects validation thresholds → computes
-permutation importance and robustness experiments → saves and reload-checks the joblib bundle →
-**only then** evaluates the frozen system on the held-out test partition.
-
-Logs: `reports/training_log.txt`. Artifacts: `models/`. To refresh the result sections of the
-college report from those artifacts, run:
+Logs: `reports/training_log.txt`. Runtime artifacts: `models/`. The API serves the saved bundle;
+it does not retrain at startup. To rebuild only the offline location files:
 
 ```powershell
-.\.venv\Scripts\python.exe -m ml.generate_report
+.\.venv\Scripts\python.exe scripts\build_geo_data.py
 ```
 
 ---
@@ -138,80 +197,129 @@ college report from those artifacts, run:
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host :: --port 8000
 ```
 
-`::` binds IPv6 (including `localhost` / `::1`) on Windows. Inside Docker keep `0.0.0.0`;
-the container's published port is reached over IPv4 from the host.
+`::` binds IPv6 (including `localhost` / `::1`) on Windows. Inside Docker keep `0.0.0.0`.
 
 ### Terminal 2 — React frontend
 
 ```powershell
 cd frontend
-npm install
 npm run dev
 ```
 
-Create `frontend/.env.development` (or copy the root `.env.example` values) with:
+Create `frontend/.env.development` with:
 
-```
+```text
 VITE_API_BASE_URL=http://localhost:8000
 ```
 
-Verified local URLs (see the final section of this README for the run log):
+Local URLs:
 
 - Frontend: `http://localhost:5173`
 - Backend: `http://localhost:8000`
-- API documentation (Swagger): `http://localhost:8000/docs`
+- API documentation: `http://localhost:8000/docs`
 - Health check: `http://localhost:8000/health`
 
-### Production build (two origins)
+Production build:
 
 ```powershell
 cd frontend
 npm run build
-npm run preview        # http://localhost:4173
+npm run preview
 ```
 
-Set `VITE_API_BASE_URL` to the public backend URL before building.
+Set `VITE_API_BASE_URL` to the public backend URL before building, or leave it empty for the
+single-origin nginx proxy used by Docker Compose.
 
 ---
 
-## 6b. Upgraded workspace and short demo script
+## 7. College-presentation demo walkthrough
 
-After starting both services (section 6), use these routes:
-
-| Route | Purpose |
-|---|---|
-| `/predict` | Seven measurements, ranked crops, support/stability, **Show supporting examples**, save, open report or open the profit advisor |
-| `/profit-advisor` | Pincode location, live mandi price signal, farmer-entered yield/cost, profit-backed shortlist and dataset-derived nutrient focus |
-| `/target` | Target Crop Explorer: lock measurements, bounded training-supported search, original vs proposed values |
-| `/measurement-check` | Enter uncertainty ranges, rank measurements by observed model-output sensitivity |
-| `/fields` | My Fields: browser-local save, search, edit, delete, load, rerun, CSV/JSON export |
-| `/compare` | Compare up to three saved profiles with aligned charts and a readable table |
-| `/report` | Print-friendly individual prediction report (browser **Save as PDF**) |
-| `/demo` | Guided walkthrough using real dataset rows and live backend predictions |
-
-Short PowerShell launcher (or follow the same commands manually):
+A short launcher starts both services and opens the dashboard:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\demo.ps1
 ```
 
-Manual demo sequence:
+Suggested four-minute sequence:
 
-1. Open `http://localhost:5173/demo` and run each step. The supported row, low-support row and
-   two-row comparison are real dataset rows; every result comes from the FastAPI backend.
-2. Open `/predict`, choose **Show supporting examples**, then **Save to My Fields**.
-3. Open `/target`, lock one measurement and search for another crop. The page states that this
-   is a model experiment and that its smallest change is only the smallest found by the search.
-4. Open `/fields`, rerun the saved profile, then open `/compare` with two or three profiles.
-5. Open `/report` and use **Print / Save as PDF**.
+1. **Change language.** Use the header selector to switch English → हिन्दी → বাংলা; refresh to show
+   persistence. Enter values before switching to show that inputs stay in place.
+2. **Classify.** Open `/classify`, choose **Use dataset example**, and run the prediction. Show the
+   decision gates, then open `/` to see the same result beside input ranges and validation context.
+3. **Find crops by area.** On `/location`, search `517001` (Chittoor), `Coimbatore`, an ambiguous
+   place name and `110001` (a valid Delhi PIN with no UPAG crop row). Choose a district and
+   Kharif/Rabi/Summer; point out the **Commonly grown here** label, reason, source and separation
+   from model predictions.
+4. **Fertilizer guidance.** On `/fertilizer`, choose rice/Tamil Nadu, enter unit `kg/ha` with N, P, K
+   and pH, then fetch location weather or enter rain manually. Show the cited rate and timing; then
+   switch crop to an unsupported combination to show the withheld rate and exact next steps.
+5. **Explain and protect.** Open `/guidance` for the abstention rules and how low-confidence
+   results are handled.
+6. **Help.** Open `/help` and show the same plain-language guide in the selected language, including
+   the labelled example and low-confidence behaviour.
 
-Scientific boundaries are repeated in the UI: nutrient units stay on the undocumented dataset
-scale, rainfall has no invented time period, model probabilities are not field probabilities, and
-sensitivity is not accuracy.
+No page starts with a fabricated prediction or a hardcoded importance/accuracy value. Empty,
+loading, validation, error, stale, model-missing, ambiguous-location, unavailable-weather and
+uncertain states are explicit.
 
 ---
 
-## 7. Tests
+## 8. Decision rules and confidence
+
+Frozen, validation-selected gates:
+
+| Gate | Threshold |
+|---|---|
+| Minimum calibrated top-class probability | `0.30` |
+| Minimum top-two margin | `0.05` |
+| Minimum neighbours within support distance | `2` |
+| Maximum neighbour-label conflict | `0.70` |
+| Minimum label retention under small-change simulations | `0.60` |
+
+A severe gate produces `abstain`: no recommended crop, no displayed confidence, and ranked outputs
+marked as untrusted model signals. `caution` means a warning was recorded without a severe failure.
+The frontend independently applies `confidenceSupported()` before displaying a probability: the
+decision must not be abstain, all candidates must be trusted, inputs must be in range and locally
+supported, and stability evidence must pass. A high probability alone is never enough.
+
+Validation evidence is descriptive of this split only: held-out test macro F1 **0.9931** and
+abstention coverage **0.9568** with error among accepted recommendations **0.0048**. These are not
+guaranteed real-world risk levels.
+
+---
+
+## 9. API endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/health` | Artifact status, model version and dataset fingerprint |
+| GET | `/api/metadata` | Feature order, units, classes, thresholds, versions, fingerprint and perturbation presets |
+| GET | `/api/metrics` | Cross-validation, validation, held-out test and abstention results |
+| GET | `/api/feature-importance` | Saved repeated permutation importance with variability |
+| POST | `/api/auth/register` | Create user account (name, email, unique email enforced, bcrypt-hashed password) |
+| POST | `/api/auth/login` | Sign in with session cookie |
+| POST | `/api/auth/logout` | Clear session |
+| GET | `/api/auth/me` | Current user + latest recommendation summary |
+| GET | `/api/recommendations/history` | Auth-required per-user recommendation history |
+| POST | `/api/predict` | Auth-required prediction; saves inputs/prediction to MySQL under current user |
+| POST | `/api/local-explanation` | Observed finite-difference responses for one input row |
+| POST | `/api/robustness-suite` | Perturbations, boundary cases and missing/invalid validation cases |
+| POST | `/api/location/search` | PIN/place match candidates with district, state, LGD code and message code |
+| POST | `/api/location/crops` | Commonly grown crops for a district LGD code and season |
+| POST | `/api/location/weather` | Short-range Open-Meteo timing context with source and observation date |
+| POST | `/api/fertilizer-guidance` | Unit-aware, source-cited nutrient ratings, timing and supported rates |
+
+Interactive docs are available at `/docs`. Physically invalid classifier inputs return `422`;
+out-of-range but physically valid inputs are accepted, flagged as unfamiliar and evaluated by the
+support detector. They are never silently clipped. A missing model artifact returns `503` with the
+training command; missing bundled geo/guidance data and unavailable weather return `503` with their
+specific next step. Removed endpoints such as `/api/eda`, `/api/scenarios`, `/api/target-search`,
+`/api/evidence`, `/api/measurement-check`, `/api/demo-examples`, `/api/profit-advisor` and
+`/api/figure/{filename}` are absent and return `404`.
+
+---
+
+## 10. Tests and verification
 
 ```powershell
 # Python suite
@@ -219,223 +327,83 @@ sensitivity is not accuracy.
 
 # Frontend unit/component tests and production build
 cd frontend
-npm test
+npm test -- --run
 npm run build
 ```
 
-Tests cover schema validation, target leakage, disjoint splits, saved-model consistency, feature
-order, probability alignment, all API endpoints, physical versus distributional validation,
-missing artifacts, bounded simulations, reproducibility, abstention rules, pincode/location
-lookup, live-price failure handling, the fertilizer nutrient focus, profit ranking, API-client
-calls, prediction rendering, profit-advisor rendering, error states and responsive navigation.
+Last verified **2026-11-29**:
+
+| Check | Result |
+|---|---|
+| `.venv` pytest | **69 passed**, 1 non-blocking Starlette/httpx deprecation warning |
+| `npm test -- --run` | **30 passed** across 9 files |
+| `npm run build` | **Passed**; Vite emitted only a chunk-size advisory (>500 kB JS) |
+| i18n coverage audits | **0 missing** literal keys, **0 missing** code keys, **0 missing** dynamic artifact strings |
+
+The Python tests cover schema and physical validation, target leakage, disjoint splits, saved-model
+consistency, real artifact-backed endpoints, OOD abstention, finite-difference explanations,
+bounded robustness runs, PIN/place ambiguity, invalid PIN codes, district crop labelling and
+PIN-to-LGD key consistency, weather failure fallback, fertilizer unit gating, unsupported-rate
+withholding, removed-route 404s and
+missing-artifact handling. Frontend tests cover the eight navigation destinations, language
+persistence and value retention, prediction/abstention rendering, confidence gating, global vs.
+local explanation separation, robustness labeling, invalid PIN handling, ambiguous locations,
+unavailable weather, withheld fertilizer rates, citations and low confidence.
+
+Responsive checks covered the desktop header layout and the mobile drawer/compact language selector
+breakpoints. Dockerfiles, Compose and the nginx proxy are included, but Docker CLI was not available
+in this environment and no public deployment was performed. No public URL is claimed.
 
 ---
 
-## 8. Docker / single-origin deployment
-
-```powershell
-docker compose up --build
-```
-
-- Frontend: `http://localhost:3000`
-- Backend: `http://localhost:8000`
-- Docs: `http://localhost:8000/docs`
-
-In the Compose setup, nginx serves the built React app and proxies `/api`, `/health`, `/docs`
-and `/openapi.json` to FastAPI, so the browser uses one origin. Build the frontend with an empty
-`VITE_API_BASE_URL` for this mode (Compose already does this).
-
-### Public deployment path (Render — requirements verified 2026-11-20)
-
-1. Push this folder to GitHub/GitLab. Commit `models/inference_bundle.joblib` and the JSON
-   artifacts, or run training in CI before deploy; the API does **not** train at startup.
-2. **Backend:** `New → Web Service`, language **Docker**, Dockerfile path `backend/Dockerfile`.
-   Set health check path to `/health`. The Dockerfile honours Render's `$PORT` variable.
-   Environment variables: `AGRISENSE_CORS_ORIGINS=https://<your-frontend>.onrender.com`.
-3. **Frontend:** `New → Static Site`, root directory `frontend`, build command
-   `npm ci && npm run build`, publish directory `dist`. Set the **build-time** variable
-   `VITE_API_BASE_URL=https://<your-backend>.onrender.com` and add an SPA rewrite `/* → /index.html`.
-4. Open the backend `/health` URL first; only report a public frontend URL after it loads real data.
-
-Render docs checked: Docker builds with a Dockerfile path, web services bind `0.0.0.0` and use
-`$PORT` (default 10000), health check paths are configurable, and static sites use a build
-command plus publish directory with Vite env vars baked at build time.
-
-No secrets are required for the core project. Keep `.env` out of source control (`.gitignore`).
-
----
-
-## 9. Environment variables
+## 11. Environment variables and API keys
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `AGRISENSE_DATASET` | Absolute path to the Kaggle CSV | `data/Crop_recommendation.csv`, then workspace root |
+| `AGRISENSE_DATASET` | Absolute path to the source CSV | `data/Crop_recommendation.csv`, then workspace root |
 | `AGRISENSE_MODEL_PATH` | Path to the joblib bundle | `models/inference_bundle.joblib` |
 | `AGRISENSE_CORS_ORIGINS` | Comma-separated allowed origins | localhost dev ports |
 | `AGRISENSE_LOG_LEVEL` | Backend log level | `INFO` |
 | `AGRISENSE_MAX_SIMULATIONS` | Hard cap for robustness requests | `500` |
 | `AGRISENSE_MAX_REQUEST_BYTES` | Request-size limit | `131072` |
+| `AGRISENSE_ENVIRONMENT` | Deployment label | `local` |
 | `VITE_API_BASE_URL` | Frontend API origin (empty = same-origin `/api`) | `http://localhost:8000` |
 
-Training operations are intentionally absent from public API routes.
+**No API keys or secrets are required.** The bundled location and crop data are offline. Open-Meteo
+is keyless but free for non-commercial use, CC BY 4.0 and rate-limited; the 30-minute cache reduces
+requests. Keep `.env` out of source control.
 
 ---
 
-## 10. API endpoints
+## 12. Limitations
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/health` | Service and artifact status |
-| GET | `/api/metadata` | Feature order, units, classes, thresholds, versions, fingerprint |
-| GET | `/api/metrics` | CV, validation, held-out test and abstention results |
-| GET | `/api/feature-importance` | Repeated permutation importance with variability |
-| GET | `/api/eda` | Real dataset charts and quality summary |
-| GET | `/api/figure/{filename}` | Generated PNG figures from `reports/figures/` (allow-listed names) |
-| POST | `/api/predict` | Decision, ranked crops, probabilities, support, stability |
-| POST | `/api/robustness` | Bounded one-feature or joint simulations |
-| POST | `/api/scenarios` | Hypothetical warmer / drier / humider scenarios |
-| POST | `/api/target-search` | Constrained what-if search for a chosen crop (exploration only) |
-| POST | `/api/evidence` | Five nearest real training rows and per-measurement differences |
-| POST | `/api/measurement-check` | Sensitivity to a plausible range around each measurement |
-| GET | `/api/demo-examples` | Real dataset rows for the guided walkthrough and form picker |
-| GET | `/api/market-support` | Live mandi states, source name, unit and coverage note |
-| POST | `/api/location` | Six-digit pincode → editable state and postal district |
-| POST | `/api/fertilizer-guide` | N/P/K comparison with recorded examples of one crop |
-| POST | `/api/profit-advisor` | Live price + farmer economics + model preference shortlist |
-
-Interactive docs: `/docs`. Invalid physical inputs return `422`; out-of-distribution but
-physically valid inputs return a decision with warnings. Negative Celsius is accepted.
-
-### Farmer-facing tools
-
-Four end-user tools sit on top of the same frozen model:
-
-1. **Guided example picker** (`frontend/src/components/GuidedExamplePicker.tsx`): the prediction form
-   starts with real dataset rows from `/api/demo-examples`; users adjust any measurement afterwards.
-   The full walkthrough remains available at `/demo`.
-2. **Supporting evidence** (`frontend/src/components/EvidencePanel.tsx`): after a prediction,
-   "Show supporting examples" reveals the five nearest real training rows, neighbour-label agreement
-   and scaled differences for each measurement.
-3. **Smart measurement check** (`/measurement-check`): enter lower/upper bounds for a soil test or
-   sensor reading and see how often the model's top crop changes. This is sensitivity testing, not
-   a guarantee of accuracy.
-4. **Location and profit advisor** (`/profit-advisor`): resolve a pincode, fetch a live wholesale
-   mandi modal price, combine it with the yield and cost *you enter*, and rank the eight
-   model-preferred crops by model-weighted gross margin. Its fertilizer card compares your N/P/K
-   with recorded examples of the leading crop.
-
-**Live-data boundary.** Prices come from the keyless [Mandi Price API](https://mandi-api.onrender.com/v1),
-which mirrors data.gov.in / AGMARKNET for five states: Maharashtra, Uttar Pradesh, Punjab,
-Madhya Pradesh and Karnataka. Pincode lookup uses the India Post pincode API. The upstream service
-does not provide a working quantities endpoint here, so the app calls the price a **market signal**,
-not measured demand. Gross margin is `entered yield × wholesale modal price − entered cost`; it
-excludes farm-gate differences, transport, grading, labour, credit and risk. The crop classifier's
-abstention gate still applies: an abstaining input produces an exploratory shortlist, never a
-planting recommendation.
-
-**Fertilizer boundary.** The dataset contains crop labels and seven measurements, not field trials,
-fertilizer products, kg/ha doses or application schedules. The nutrient focus therefore reports
-where N/P/K sit relative to recorded examples of that crop and tells the farmer to confirm a plan
-with a local extension officer. No product, dose, timing or schedule is invented.
-
-`AGRISENSE_MARKET_API_BASE`, `AGRISENSE_LOCATION_API_BASE` and
-`AGRISENSE_MARKET_CACHE_SECONDS` can override the external sources and their 30-minute cache.
+- Model probabilities are classification outputs, not validated agronomic suitability.
+- The classifier dataset has no field trials, yield, survival, forecasts, market prices or fertilizer
+  application records; none of those recommendations are produced by the classifier.
+- Location crops are area-based “commonly grown” statistics, not a suitability score for a specific
+  field, and district coverage is limited to the bundled UPAG/postal overlap.
+- Village/town matches use postal block names; the same block name can occur in several villages, so
+  ambiguous matches must be confirmed by the user.
+- Weather is a short-range timing context only. It is not a seasonal forecast and never replaces the
+  classifier's undocumented rainfall time period. Missing or ambiguous weather triggers manual entry.
+- Fertilizer rates are shown only where cited guidance covers the crop, region and kg/ha soil-test
+  units; they are blanket published doses, not soil-test-adjusted prescriptions.
+- Perturbation retention is hypothetical sensitivity, not accuracy or proof that remeasurement helps.
+- Abstention thresholds are empirical decision gates selected on validation data, not physical or
+  agronomic thresholds.
+- Out-of-range inputs are flagged, not clipped; support decisions depend on the supplied training rows.
+- Validation metrics describe the supplied split only and do not guarantee field performance.
 
 ---
 
-## 11. Interpretation rules
-
-- `recommendation_available`: no gate triggered.
-- `caution`: at least one warning, but no severe evidence.
-- `abstain`: severe evidence (low support, sparse/conflicting neighbours, low probability,
-  ambiguous top two, or unstable perturbations). Ranked crops are shown as **untrusted model outputs**.
-
-Coverage and accepted-error tradeoffs are measured on the frozen test set, but they are not
-guaranteed real-world risk levels.
-
-Additional boundaries for the upgraded workspace:
-
-- Target search is a finite model experiment; it never claims a mathematically minimal change.
-- Nearest training examples show dataset similarity, not proof of field suitability.
-- Measurement sensitivity is not accuracy and does not guarantee that remeasurement helps.
-- My Fields records belong to the **current browser only**; exports are the portable copy.
-- Guided demo examples are real rows from the supplied dataset; the walkthrough does not fabricate outputs.
-
----
-
-## 12. References
+## 13. References
 
 1. Atharva Ingle, *Crop Recommendation Dataset*, Kaggle, Apache 2.0. https://www.kaggle.com/datasets/atharvaingle/crop-recommendation-dataset
 2. scikit-learn documentation: pipelines, cross-validation, calibration, permutation importance. https://scikit-learn.org/stable/
 3. FastAPI documentation. https://fastapi.tiangolo.com/
 4. React, Vite, Tailwind CSS and Recharts documentation.
-5. Render documentation: Docker deploys, web services and static sites (checked 2026-11-20).
-
----
-
-## 13. Actual verification run log (2026-11-20)
-
-All results below were produced locally; nothing is estimated or copied from a tutorial.
-
-### Environment
-
-- Python **3.14.7**, Node **24.21.0**, npm **11.19.0**
-- Dataset SHA-256: `54a5a6e5408668e668667efc50de2fc867c1b875e0431b4f54dd331b0a109a4e`
-- Run from `D:\Clg_Project\agrisense`
-
-### Training
-
-`.\.venv\Scripts\python.exe -m ml.train` finished successfully:
-
-- Split: train 1,320 / validation 440 / test 440
-- Selected model: sigmoid-calibrated `random_forest` (original seven features)
-- Validation macro F1 **0.9909**, held-out test macro F1 **0.9931**
-- Test accuracy **99.3%**, top-3 accuracy **100%**, coverage **95.7%**
-- Saved-bundle prediction consistency check passed
-
-`python -m ml.generate_report` filled `PROJECT_REPORT.md` from these artifacts.
-
-### Tests and build
-
-| Check | Actual result |
-|---|---|
-| `.\.venv\Scripts\python.exe -m pytest -q` | **33 passed**, 1 non-blocking Starlette/httpx deprecation warning |
-| `npm test` (Vitest) | **14 passed** in 4 test files (API client, saved records, prediction UI, shared states) |
-| `npm run build` | **Passed**; Vite emitted only a chunk-size advisory (>500 kB JS) |
-
-### Verified live URLs
-
-Both services were started locally with dual-stack binding (`--host ::`) and every URL
-below returned HTTP **200** through `localhost`:
-
-| URL | Status | Evidence |
-|---|---|---|
-| `http://localhost:8000/health` | 200 | Model loaded, fingerprint reported |
-| `http://localhost:8000/docs` | 200 | Swagger UI |
-| `http://localhost:8000/openapi.json` | 200 | OpenAPI schema |
-| `http://localhost:8000/api/metadata` | 200 | 21 kB real metadata payload |
-| `http://localhost:8000/api/metrics` | 200 | Real validation/test metrics |
-| `http://localhost:8000/api/feature-importance` | 200 | Repeated permutation ranking |
-| `http://localhost:8000/api/eda` | 200 | Real dataset charts |
-| `http://localhost:8000/api/figure/boxplots_by_crop.png` | 200 | 189 kB generated PNG |
-| `http://localhost:5173/` | 200 | React SPA entry |
-| `http://localhost:5173/predict` | 200 | Client-side route |
-| `http://localhost:5173/robustness` | 200 | Client-side route |
-
-The Vite-served API module was also checked: it contains `http://localhost:8000`, confirming
-that the dashboard calls the real backend rather than mocked data.
-
-### Live API smoke test
-
-Using the real example row from `/api/metadata`:
-
-- `POST /api/predict` → `recommendation_available`, crop `coffee`, 3 ranked candidates,
-  supported input, stability retention `1.0` over 16 simulations.
-- `POST /api/robustness` (neighborhood method) → 20 samples, retention `1.0`, unsupported fraction `0.0`.
-- `POST /api/scenarios` → 4 hypothetical scenarios with exact recorded changes.
-
-### Deployment status
-
-- Dockerfiles, Compose, `.dockerignore` files and nginx single-origin proxy are included.
-- Docker CLI was **not available in this environment**, so `docker compose up --build` was **not executed locally**.
-- No public cloud deployment was performed; therefore **no public URL is claimed**. Follow section 8 to deploy and verify one.
+5. Bilal Shaikh, *India Postal Pincode Dataset*, MIT. https://github.com/bilal-webdev/india-postal-pincode-dataset
+6. Directorate of Economics & Statistics, *Crop-wise Area, Production & Yield (UPAG)*, India Data Portal, Open Data Commons Attribution. https://ckandev.indiadataportal.com/dataset/area-production-yield-apy
+7. Open-Meteo Geocoding and Forecast APIs, CC BY 4.0. https://open-meteo.com/en/docs
+8. Tamil Nadu Agricultural University: soil rating chart, Crop Production Guide 2012, ragi cultivation guidance and fertilizer material content.
+9. Indian Council of Agricultural Research: wheat/maize nutrient management and nitrogen timing circulars.

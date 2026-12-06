@@ -1,0 +1,1 @@
+Suppose the classifier recommends crop A, but local statistics say crop B is commonly grown there. Which one should the farmer trust?

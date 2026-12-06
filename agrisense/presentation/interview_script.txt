@@ -1,0 +1,179 @@
+
+
+
+
+SLIDE 01 - INTERVIEW
+
+INTERVIEWER (David): Welcome to this mock interview for the AgriSense project. I will play the interviewer and ask questions a hackathon judging panel could realistically ask, including follow-ups designed to test whether the answers are backed by evidence. After each question, the candidate answer is given in a different voice. The pace is deliberately slower than the previous video so every point is easy to follow.
+
+SLIDE 02 - OPENING
+
+INTERVIEWER (David): Start with the sixty second version. What exactly did you build, and why should a judge care about it?
+
+CANDIDATE (Zira): We built AgriSense, an evidence-first crop decision support website. It has eight user-facing routes and eleven backend endpoints. A trained classifier suggests a crop from seven numerical inputs, but that answer is accepted only after probability, margin, neighbor support, conflict and stability gates pass. Around that model we added PIN-based local crop search, cited fertilizer guidance, weather timing, six-language support and a Help page. A judge should care because the project does not stop at a prediction. It separates model output, official local crop statistics and published agronomy guidance, then labels each one and withholds unsupported answers.
+
+SLIDE 03 - DIFFICULT FOLLOW-UP
+
+INTERVIEWER (David): Every team claims they used real machine learning. Prove this is real. Why should I believe a macro F one score of zero point nine nine three on only two thousand two hundred rows is not just data leakage?
+
+CANDIDATE (Zira): The model is a calibrated classifier saved in an inference bundle, and runtime metadata is read from that bundle rather than from a decorative metadata file. The dataset has two thousand two hundred rows, twenty-two balanced crops and seven features. Before modelling we checked missing values, duplicates and conflicting labels. We used a stratified sixty twenty twenty split, compared seven classifiers with cross-validation, tuned the best configuration with GridSearchCV and applied sigmoid calibration. The held-out test macro F one is zero point nine nine three one four three, and test accuracy is zero point nine nine three one eight two. Preprocessing and tuning were fit on training or validation partitions; the held-out test set was used for final reporting. Global importance comes from validation-time repeated permutation, not the test set. I would still call this a dataset result, not field-proof performance.
+
+SLIDE 04 - TECHNICAL
+
+INTERVIEWER (David): Why did you calibrate probabilities? Why was predicting with a raw classifier probability not good enough?
+
+CANDIDATE (Zira): A raw classifier score is not always a true confidence. Tree ensembles can be overconfident or underconfident, and our downstream logic depends on a probability threshold. Sigmoid calibration maps the score closer to an observed frequency, so a probability of zero point eight is more meaningful as a confidence signal. Calibration does not change the model's labels; it changes how scores are interpreted. Because we also use margin, neighbor support and stability gates, calibration makes the first gate interpretable rather than arbitrary. In a safety-sensitive farm tool, a confidence number that is not calibrated could make an unsupported answer look trustworthy.
+
+SLIDE 05 - DIFFICULT FOLLOW-UP
+
+INTERVIEWER (David): You have five gates. Is that not over-engineering? How do I know those thresholds were not tuned until they looked good?
+
+CANDIDATE (Zira): Each gate covers a different failure mode, so one score cannot replace them. Probability asks whether the classifier is confident. Margin asks whether the top crop is clearly ahead of the second. Neighbor support asks whether the input resembles known training cases. Neighbor conflict asks whether similar cases disagree. Stability asks whether a small change flips the answer. The thresholds were selected using validation evidence and then frozen in the application; they were not tuned on the held-out test set. The result is a deliberate trade-off: coverage is zero point nine five six eight, and accepted error is about zero point zero zero four seven five. We prefer slightly lower coverage to a confident but unsupported recommendation.
+
+SLIDE 06 - DIFFICULT FOLLOW-UP
+
+INTERVIEWER (David): Give me a concrete failure case. Suppose the probability is zero point nine eight, but neighbor conflict is zero point nine. Would you still show the crop?
+
+CANDIDATE (Zira): No. A high probability by itself is not sufficient. The maximum allowed neighbor conflict is zero point seven, so a conflict of zero point nine fails a severe gate. The interface says there is insufficient evidence for a confident recommendation. The crop name and confidence value are withheld, and any ranked outputs are clearly marked as untrusted model signals. That behavior is important because a model can be confident on a point that is unlike its training data or surrounded by contradictory examples. The safe answer is to ask the user to check the input values rather than display a misleading crop name.
+
+SLIDE 07 - SAFETY
+
+INTERVIEWER (David): Your classifier takes N, P and K. Are those the same as the N, P and K values on a real soil laboratory report?
+
+CANDIDATE (Zira): No, and we are explicit about that. The classifier's N, P and K fields use the scale of the source dataset, whose units are not documented in that dataset. They are model inputs, not verified laboratory soil-test values. The fertilizer tool uses a different contract: soil N, P and K must be entered with explicit kilograms per hectare units. We do not silently convert between the two and we do not accept the model's nutrient scale as a fertilizer soil test. This separation prevents a dangerous category error where a dataset-scale number is mistaken for an agronomic dose input.
+
+SLIDE 08 - DIFFICULT FOLLOW-UP
+
+INTERVIEWER (David): Where do fertilizer rates come from, and why do you support only a few crop and region combinations? Would a language model not be easier?
+
+CANDIDATE (Zira): The rates come from curated TNAU and ICAR published guidance. Each recommendation note carries publisher, title, URL and what the source was used for. We support rice in Tamil Nadu, ragi in Tamil Nadu, wheat at national level and maize at national level because those are the combinations with units and rules we could defend from the cited sources. A generic language model could produce fluent but unverifiable doses, which is unsafe. We would rather withhold a dose for an unsupported crop or region and list exact next steps than invent a number that looks authoritative. The tool is decision support, not a prescription.
+
+SLIDE 09 - PRODUCT
+
+INTERVIEWER (David): If a user asks for fertilizer guidance for an unsupported crop or region, what exactly do they see?
+
+CANDIDATE (Zira): They do not see a numeric dose. The page states that published guidance is not available for that crop, region and input set. It then lists practical next steps: confirm the crop and region, obtain a soil test in kilograms per hectare, confirm the growth stage, check the cited source list and consult a local extension officer if needed. Weather timing may still be shown where available, but it is not converted into a fertilizer rate. That behavior is intentional because a blank or withheld dose is more honest than a made-up recommendation.
+
+SLIDE 10 - DIFFICULT FOLLOW-UP
+
+INTERVIEWER (David): You use Open-Meteo weather data. Why not feed forecast rainfall directly into the model's rainfall field and make the prediction more current?
+
+CANDIDATE (Zira): Because that would be a silent domain shift. The training dataset does not document the rainfall measurement period or scale, while Open-Meteo gives a short-range forecast. Combining them could make the model more current in appearance but less valid in meaning. We use weather only to time fertilizer application, and we display the source and observation date every time. The endpoint is keyless, cached for thirty minutes to respect rate limits, and the data is free for non-commercial use under Creative Commons Attribution 4.0. If geocoding is ambiguous or the service is unavailable, the form asks the user to enter weather manually.
+
+SLIDE 11 - LOCATION
+
+INTERVIEWER (David): Walk me through the location search pipeline from a six digit P-I-N code to crop names.
+
+CANDIDATE (Zira): A user can enter a six digit P-I-N code, village, town, district or state. We resolve it against an offline postal index containing more than thirteen thousand places and eighteen thousand P-I-N records. If a name matches multiple districts, all candidates are shown for confirmation. The matched postal place gives us a Local Government Directory district code. We then join to official DES and UPAG district-season crop area statistics by normalized state and district name. After the user selects Kharif, Rabi or Summer, the page shows crops commonly grown in that district with reported area share and source. These are labelled local statistics, not classifier predictions.
+
+SLIDE 12 - DIFFICULT FOLLOW-UP
+
+INTERVIEWER (David): The UPAG district code is not the postal L-G-D code. How do you prove you did not return another district's crops?
+
+CANDIDATE (Zira): We fixed that by not joining on the UPAG district code at all. The API is keyed by the postal L-G-D code from the matched address. The crop data is joined on normalized state plus district name. Six hundred fifty-two crop districts matched successfully, and ninety-nine unmatched UPAG names were excluded rather than force-fitted. We added a regression test using P-I-N 517001, which resolves to Chittoor and returns Chittoor crop rows. If a valid P-I-N has no crop row, the site shows the district and state and reports that crop data is unavailable. We prefer an explicit gap to a wrong-district guess.
+
+SLIDE 13 - EDGE CASE
+
+INTERVIEWER (David): If I enter P-I-N 110001, what should the application show, and why is that case important?
+
+CANDIDATE (Zira): P-I-N 110001 resolves to New Delhi. There is no matching UPAG crop-area row for that district in our joined dataset. The application still shows the matched district and state, then clearly states that commonly grown crop data is unavailable. It does not invent crops and it does not fall back to a neighboring district. That case is important because it proves the system can be honest about missing data. A weaker implementation might show a plausible but unsupported list, which would damage trust.
+
+SLIDE 14 - DIFFICULT FOLLOW-UP
+
+INTERVIEWER (David): Suppose the classifier recommends crop A, but local statistics say crop B is commonly grown there. Which one should the farmer trust?
+
+CANDIDATE (Zira): They answer different questions, so we do not collapse one into the other. The classifier uses the entered numerical inputs and learned historical dataset labels. Commonly grown crops describe reported area in a district and season. Neither one proves suitability for a specific field. The interface keeps both visible with their labels and sources. The farmer should verify the soil report, season, irrigation, market access and local advice. Our responsibility is to prevent category mistakes, not to silently override an official statistic with a model output or the other way around.
+
+SLIDE 15 - UX AND I18N
+
+INTERVIEWER (David): Why six languages, and how do you ensure translations do not drift away from the code?
+
+CANDIDATE (Zira): The UI supports English, Hindi, Bengali, Marathi, Telugu and Tamil. Each language is shown in its own script, the selection persists after refresh, and entered values stay in the form when the language changes. On mobile, a compact selector and drawer keep every tool reachable. For translation coverage we audited literal keys, code keys and dynamic strings, and all three audits reported zero missing entries. Numbers, units and source names are kept unchanged across languages so that switching language changes words, not the meaning of the data.
+
+SLIDE 16 - FARMER ADOPTION
+
+INTERVIEWER (David): Why should a farmer use this website? Most farmers do not know how to use a phone or websites. How will you tackle that reality?
+
+CANDIDATE (Zira): I would first accept the constraint. Many farmers are not comfortable with websites, and pretending otherwise would be a weak answer. The direct user can be the farmer, but it can also be a family member, a rural youth, a farmer producer organisation, an input dealer or an extension worker at a Krishi Vigyan Kendra. The reason any of them would use it is that it turns scattered information into one structured answer: what is commonly grown in this district, what a soil test means in kilograms per hectare, which published fertilizer rule applies, what the evidence is and when the system refuses to answer. For low digital literacy we designed six Indian languages in native script, step-by-step Help, a familiar six digit P-I-N search, no login and mobile layouts. Entered values are preserved when the language changes. But I would not stop there. In the next phase I would pilot this in assisted mode at a kiosk or with an extension worker, add audio prompts and printable or shareable summaries, and measure task completion, time taken and errors with real farmers. We would not claim field impact without that pilot. The website proves the decision logic today; the assisted model is how we make it reachable tomorrow.
+
+SLIDE 17 - DIFFICULT FOLLOW-UP
+
+INTERVIEWER (David): Your importance page gives a global feature ranking, and the classifier page has a one-row sensitivity control. Are these not contradictory?
+
+CANDIDATE (Zira): They are complementary, not contradictory. The global ranking is a saved repeated permutation importance result computed on the validation partition. It asks which features mattered across many cases. The one-row sensitivity control performs finite perturbation on the entered row and asks which features changed that particular answer. A feature can be globally important but flat for one input, and a locally sensitive feature can be low in the global ranking. We do not claim causality in either view. The important design choice is that the two are labelled separately so a judge or farmer knows what each result means.
+
+SLIDE 18 - MODEL EVIDENCE
+
+INTERVIEWER (David): What does the robustness suite actually test, and what does it not prove?
+
+CANDIDATE (Zira): It runs bounded perturbations around the entered row, boundary values and missing-input checks. The goal is to see whether the recommendation survives small realistic changes and whether missing or extreme values are handled honestly. Retention is labelled as hypothetical sensitivity, not accuracy. Accuracy requires ground-truth field outcomes, which this project does not have. The suite is useful because it can expose brittle decisions that a single probability value would hide, but it must not be oversold as validation of real-world agronomy.
+
+SLIDE 19 - DIFFICULT FOLLOW-UP
+
+INTERVIEWER (David): Can a careless user or an attacker break your APIs? What validation and testing did you actually do?
+
+CANDIDATE (Zira): The backend uses FastAPI typed request schemas, so malformed requests are rejected before reaching model logic. The endpoints are read-only; there is no public write endpoint and no uploaded soil report storage. Tests cover missing fields, unsupported crop and region cases, invalid units, ambiguous location matches, valid PINs with no crop row and low-confidence abstention. We ran sixty-nine backend tests and thirty frontend tests, and the production build passed. Honest gaps remain: application-level authentication and aggressive rate limiting are not production-hardened, and container execution was not verified because the Docker CLI was unavailable locally.
+
+SLIDE 20 - PRIVACY
+
+INTERVIEWER (David): What user data do you collect or store?
+
+CANDIDATE (Zira): There are no accounts and no database of submitted farm values. Form inputs are used to answer the request. Postal and crop data are bundled offline, so a location search does not need to send the PIN to a third party. Weather geocoding is the only optional external call; when a user asks for weather timing, a location string is sent to Open-Meteo and the source is displayed. We do not ask users to upload soil reports. If this were deployed publicly, we would still add a clear privacy notice and controlled logging policy before collecting any analytics.
+
+SLIDE 21 - DIFFICULT FOLLOW-UP
+
+INTERVIEWER (David): Docker files exist, but you could not run Docker locally. How can you call this deployment ready?
+
+CANDIDATE (Zira): I would not call it publicly deployed or fully verified in containers. Dockerfiles, Compose configuration and an nginx proxy were prepared, but the Docker CLI was unavailable, so container builds were not smoke-tested. What we did verify is the local development path: FastAPI on port eight thousand, Vite on port five one seven three, the frontend environment variable, all tests and the production build. The next deployment step is to build the images in CI, run container smoke tests and check the proxy configuration. Being precise about what was and was not verified is part of the project's honesty.
+
+SLIDE 22 - DEMO
+
+INTERVIEWER (David): Walk me through the exact demo you would show in the interview. Keep it practical. 
+
+CANDIDATE (Zira): I would start on the dashboard and switch language to show that values remain in the form. Then I would classify one labelled dataset example and show the final result with its gates. Next I would open the location page and search P-I-N 517001 to show Chittoor crops with area share and source. I would then search P-I-N 110001 to show New Delhi with no crop row, proving missing data is reported. After that I would open fertilizer guidance for rice in Tamil Nadu with soil N, P and K in kilograms per hectare, show the citation and weather timing, and finally choose an unsupported crop to show that the dose is withheld with next steps. That sequence demonstrates both capability and restraint.
+
+SLIDE 23 - DIFFICULT FOLLOW-UP
+
+INTERVIEWER (David): What is the biggest scientific limitation of this project? Do not give me a polished marketing answer.
+
+CANDIDATE (Zira): The biggest limitation is that the classifier learns historical dataset labels, not field trials, yield or profit. The dataset is balanced and curated, and we do not have real farm outcome data to validate the recommendation in the field. Commonly grown crops describe reported area, not field suitability. Fertilizer rates are published blanket doses, not soil-test-adjusted prescriptions. Weather is short-range timing context, not a seasonal forecast. So the honest claim is decision support with transparent evidence and abstention, not an agronomic guarantee. That limitation is written into the interface and documentation rather than hidden in a disclaimer.
+
+SLIDE 24 - ROADMAP
+
+INTERVIEWER (David): If I gave your team two more weeks, what would you improve first?
+
+CANDIDATE (Zira): First I would complete container smoke tests and add CI so the deployment claim is fully verified. Second I would expand the fertilizer rule set only where a citable source defines the crop, region, growth stage and units. Third I would ask an agronomy expert to review the language and safety boundaries. I would also add a soil-report unit checker, monitoring for failed weather calls, a more thorough location-matching review for the ninety-nine unmatched UPAG names, and a lightweight offline-first mobile experience. The roadmap is deliberately about evidence and reliability before adding more features.
+
+SLIDE 25 - DIFFICULT FOLLOW-UP
+
+INTERVIEWER (David): Prove your personal contribution. If I ask what you personally built, I do not want to hear that the team did everything.
+
+CANDIDATE (Zira): I would answer with specifics, not a generic claim. I would point to the exact files I owned, show the tests I wrote for that behavior and explain one design decision I defended. For example, if I owned the district integrity layer, I would open the data build script, show the state-and-name join, explain why the UPAG code was not used as the L-G-D key, and run the P-I-N 517001 regression test. If I owned the frontend, I would show the language persistence and the form-value preservation path. The key is to connect every claimed contribution to code, a test or a demonstrable behavior.
+
+SLIDE 26 - CODE WALKTHROUGH
+
+INTERVIEWER (David): Show me the code. If I ask how you implemented a particular feature, how do you demonstrate it without wasting time?
+
+CANDIDATE (Zira): I use a four-step pattern: locate the file, name the function, explain the decision, then prove it with a test or a live call. For the P-I-N to district crop lookup, I open scripts slash build underscore geo underscore data dot py and point to normalize key and postal codes by name. I explain that the U-P-A-G district code is not the postal L-G-D code, so the join uses normalized state plus district name and skips ambiguous or unmatched names. Then I open backend slash app slash geo dot py and show district crops keying the summary by district L-G-D and returning the label commonly grown here with a note that this is not a model prediction. Finally I run the regression test that searches P-I-N 517001, asserts Chittoor, and checks that the crop response carries the same L-G-D code. I do not paste a whole file; I show the smallest relevant block. That turns a claim into evidence in under a minute.
+
+SLIDE 27 - WINNING ARGUMENT
+
+INTERVIEWER (David): Why should AgriSense win over a simpler app that just predicts a crop from seven numbers?
+
+CANDIDATE (Zira): A simpler app can produce an answer, but it cannot explain when that answer should not be trusted. AgriSense is built around boundaries. Model predictions, official local crop statistics and published fertilizer rules are kept separate and labelled. Five gates decide whether a recommendation is shown. Unsupported doses and missing crop data are reported instead of invented. Six languages, phone-friendly navigation, offline postal data and keyless weather make the tools usable in a live demo. Finally, the project is reproducible: saved artifacts, documented data flow, sixty-nine backend tests, thirty frontend tests and a passing build. The uniqueness is disciplined trust, not a larger algorithm.
+
+SLIDE 28 - DIFFICULT FOLLOW-UP
+
+INTERVIEWER (David): If I delete the machine learning model, what is left? Are you just a database with a classifier attached?
+
+CANDIDATE (Zira): Without the model, the location and fertilizer tools still provide useful, cited information, so the project is not only a classifier. But that is not the point. The model adds a numerical screening layer for entered soil and climate values, and the safety architecture controls when that layer is allowed to speak. The value is the controlled integration: a model where it helps, official statistics where they apply, published rules where they are supported, and abstention everywhere else. We are not claiming that the model alone is magic. We are claiming that the whole system is more trustworthy than any single source used carelessly.
+
+SLIDE 29 - PANEL QUESTION
+
+INTERVIEWER (David): Do you have any questions for us as judges?
+
+CANDIDATE (Zira): Yes. First, in a real deployment, would you prioritize field expert validation of the fertilizer rules or broader crop coverage? Second, do you see more value in a farmer-facing mobile experience or an extension-officer dashboard that can review the evidence behind each answer? Third, how important is it in this competition that a system refuses to answer when evidence is weak, even if that reduces headline coverage? Those questions would help us understand whether to invest next in agronomy depth, user workflow or trust policy.
+
+SLIDE 30 - CLOSING
+
+CANDIDATE (Zira): Thank you. That is the end of this mock interview. The strongest way to present AgriSense is not to memorize every number, but to defend the boundaries: what the model knows, what local statistics report, what published fertilizer rules support and what the system refuses to claim. If you can explain those boundaries with code, tests and a live demo, you can handle the hard follow-up questions.

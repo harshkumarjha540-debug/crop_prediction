@@ -1,0 +1,1 @@
+You use Open-Meteo weather data. Why not feed forecast rainfall directly into the model's rainfall field and make the prediction more current?

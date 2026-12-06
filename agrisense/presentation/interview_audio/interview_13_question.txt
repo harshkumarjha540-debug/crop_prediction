@@ -1,0 +1,1 @@
+If I enter P-I-N 110001, what should the application show, and why is that case important?

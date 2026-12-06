@@ -1,0 +1,145 @@
+{
+  "sources": {
+    "tnau_soil_rating": {
+      "title": "Rating Chart for Soil Test Data",
+      "publisher": "Tamil Nadu Agricultural University (TNAU) Agritech Portal",
+      "url": "https://agritech.tnau.ac.in/agriculture/agri_soil_soilratingchart.html",
+      "used_for": "Low/medium/high categories for available N, P and K reported in kg/ha."
+    },
+    "tnau_crop_guide": {
+      "title": "Crop Production Guide 2012",
+      "publisher": "Tamil Nadu Agricultural University (TNAU), Coimbatore",
+      "url": "https://agritech.tnau.ac.in/pdf/2013/CPG%202012.pdf",
+      "used_for": "Blanket N:P2O5:K2O dose and split timing for rice in Tamil Nadu."
+    },
+    "tnau_ragi": {
+      "title": "Ragi cultivation system and nutrient management",
+      "publisher": "Tamil Nadu Agricultural University (TNAU) Agritech Portal",
+      "url": "https://agritech.tnau.ac.in/expert_system/ragi/cultivationsystem.html",
+      "used_for": "Blanket N:P2O5:K2O dose and split timing for ragi in Tamil Nadu."
+    },
+    "tnau_fertilizer_materials": {
+      "title": "Conventional fertilizers and nutrient content",
+      "publisher": "Tamil Nadu Agricultural University (TNAU) Agritech Portal",
+      "url": "https://agritech.tnau.ac.in/drip_fertication_Fertigation.html",
+      "used_for": "Nutrient content of urea (46% N), single super phosphate (16% P2O5) and muriate of potash (60% K2O)."
+    },
+    "tnau_weather": {
+      "title": "Final English Manual - weather-linked fertilizer timing",
+      "publisher": "Tamil Nadu Agricultural University (TNAU) Agritech Portal",
+      "url": "https://agritech.tnau.ac.in/pdf/ifpri%20merfs/Final%20English%20Manual.pdf",
+      "used_for": "Adjusting fertilizer timing for heavy, moderate, light rain and dry spells."
+    },
+    "icar_wheat": {
+      "title": "Nutrient management guidance for wheat",
+      "publisher": "Indian Council of Agricultural Research (ICAR) journals",
+      "url": "https://epubs.icar.org.in/index.php/IJAgS/article/view/112989",
+      "used_for": "Published wheat N:P2O5:K2O dose (120:60:40 kg/ha) used in ICAR-published trials."
+    },
+    "icar_nitrogen_timing": {
+      "title": "Natural Resources - optimum time of nitrogen application",
+      "publisher": "Indian Council of Agricultural Research (ICAR)",
+      "url": "https://icar.org.in/sites/default/files/Circulars/Natural-Resources.pdf",
+      "used_for": "Split timing of nitrogen for wheat and maize."
+    },
+    "icar_maize": {
+      "title": "Maize nutrient management trial",
+      "publisher": "Indian Council of Agricultural Research (ICAR) journals",
+      "url": "https://epubs.icar.org.in/index.php/IJAgS/article/view/62907",
+      "used_for": "Published maize N:P2O5:K2O dose (120:60:40 kg/ha) from basal urea, SSP and MOP."
+    }
+  },
+  "soil_test": {
+    "supported_unit": "kg/ha",
+    "rating": {
+      "N": { "low_below": 240, "medium_below": 480, "label": "Available nitrogen" },
+      "P": { "low_below": 11, "medium_below": 22, "label": "Available phosphorus" },
+      "K": { "low_below": 110, "medium_below": 280, "label": "Available potassium" }
+    },
+    "ph_guidance": {
+      "ideal_min": 6.0,
+      "ideal_max": 7.5,
+      "note": "Strongly acidic or alkaline soil can reduce nutrient availability; ask your soil lab or extension officer about liming or reclamation before changing fertilizer doses.",
+      "source": "tnau_soil_rating"
+    },
+    "source": "tnau_soil_rating"
+  },
+  "fertilizer_materials": {
+    "urea": { "nutrient": "N", "content_pct": 46, "label": "Urea", "source": "tnau_fertilizer_materials" },
+    "ssp": { "nutrient": "P2O5", "content_pct": 16, "label": "Single Super Phosphate (SSP)", "source": "tnau_fertilizer_materials" },
+    "mop": { "nutrient": "K2O", "content_pct": 60, "label": "Muriate of Potash (MOP)", "source": "tnau_fertilizer_materials" }
+  },
+  "weather_rules": [
+    {
+      "id": "heavy_rain",
+      "condition": "forecast_max_daily_rain_mm >= 50",
+      "message": "Heavy rain is expected. Avoid applying fertilizer now; wait until the rain subsides and the field is workable to reduce leaching losses.",
+      "source": "tnau_weather"
+    },
+    {
+      "id": "moderate_rain",
+      "condition": "10 <= forecast_max_daily_rain_mm < 50",
+      "message": "Moderate rain is expected. Split nitrogen applications and, if available, consider a slow-release source rather than one large top dressing.",
+      "source": "tnau_weather"
+    },
+    {
+      "id": "light_rain",
+      "condition": "0 < forecast_max_daily_rain_mm < 10",
+      "message": "Only light rain is expected, so a top dressing can be applied when the soil has enough moisture.",
+      "source": "tnau_weather"
+    },
+    {
+      "id": "dry_spell",
+      "condition": "forecast_max_daily_rain_mm == 0",
+      "message": "No rain is forecast. Irrigate before applying fertilizer if irrigation is available, so nutrients dissolve and reach the root zone.",
+      "source": "tnau_weather"
+    }
+  ],
+  "crop_guidance": {
+    "rice|tamil nadu": {
+      "crop": "Rice",
+      "region": "Tamil Nadu",
+      "dose_kg_ha": { "N": 50, "P2O5": 25, "K2O": 25 },
+      "dose_note": "Blanket recommendation from the TNAU Crop Production Guide. This is not adjusted to your soil test values.",
+      "timing": [
+        "Apply phosphorus basally before transplanting.",
+        "Split nitrogen and potassium at about 20-25, 40-45 and 60-65 days after transplanting for short-duration rice."
+      ],
+      "source_ids": ["tnau_crop_guide", "tnau_fertilizer_materials"]
+    },
+    "ragi|tamil nadu": {
+      "crop": "Ragi",
+      "region": "Tamil Nadu",
+      "dose_kg_ha": { "N": 40, "P2O5": 20, "K2O": 20 },
+      "dose_note": "Blanket recommendation from the TNAU ragi cultivation guidance. This is not adjusted to your soil test values.",
+      "timing": [
+        "Apply half of the nitrogen and all of the phosphorus and potassium at sowing.",
+        "Apply the remaining nitrogen about 35 days after sowing."
+      ],
+      "source_ids": ["tnau_ragi", "tnau_fertilizer_materials"]
+    },
+    "wheat|national": {
+      "crop": "Wheat",
+      "region": "India (ICAR-published guidance)",
+      "dose_kg_ha": { "N": 120, "P2O5": 60, "K2O": 40 },
+      "dose_note": "ICAR-published recommended dose used in trials. Confirm the state-specific recommendation with your extension officer before buying fertilizer.",
+      "timing": [
+        "Apply 40 kg N/ha as a basal dose.",
+        "Top-dress 40 kg N/ha at crown root initiation and 40 kg N/ha at flag leaf initiation."
+      ],
+      "source_ids": ["icar_wheat", "icar_nitrogen_timing", "tnau_fertilizer_materials"]
+    },
+    "maize|national": {
+      "crop": "Maize",
+      "region": "India (ICAR-published guidance)",
+      "dose_kg_ha": { "N": 120, "P2O5": 60, "K2O": 40 },
+      "dose_note": "ICAR-published dose from basal urea, single super phosphate and muriate of potash. Confirm with your state recommendation.",
+      "timing": [
+        "Apply 40 kg N/ha at sowing.",
+        "Top-dress 40 kg N/ha at the knee-high stage; see the cited source for later splits."
+      ],
+      "source_ids": ["icar_maize", "icar_nitrogen_timing", "tnau_fertilizer_materials"]
+    }
+  },
+  "disclaimer": "Educational guidance only. Rates are shown only where a published source covers the crop, region and kg/ha soil-test units. Confirm all fertilizer decisions with a local extension officer using a current, unit-labelled soil report."
+}

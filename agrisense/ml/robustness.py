@@ -341,5 +341,159 @@ def scenario_results(
     return results
 
 
+def local_feature_sensitivity(
+    base: dict[str, float],
+    feature: str,
+    model,
+    support_detector,
+    classes: list[str] | np.ndarray,
+    scales: dict[str, float],
+) -> dict[str, Any]:
+    """Observed model response to small one-feature changes for one input row.
+
+    This is a model-agnostic finite-difference sensitivity check, not SHAP and
+    not a global importance estimate. Every value comes from predict_proba on
+    a real perturbed row and from the fitted support detector.
+    """
+    classes = [str(value) for value in classes]
+    base_frame = pd.DataFrame([base], columns=FEATURES).astype(float)
+    base_proba = np.asarray(model.predict_proba(base_frame))[0]
+    base_index = int(np.argmax(base_proba))
+    base_crop = classes[base_index]
+    base_top_probability = float(base_proba[base_index])
+
+    changes = []
+    for setting in PERTURBATION_PRESETS[feature]:
+        for sign in (-1, 1):
+            value = apply_delta(
+                feature,
+                float(base[feature]),
+                float(setting["delta"]),
+                setting["mode"],
+                scales,
+                sign,
+            )
+            sample = dict(base)
+            sample[feature] = value
+            frame = pd.DataFrame([sample], columns=FEATURES).astype(float)
+            proba = np.asarray(model.predict_proba(frame))[0]
+            support = support_detector.assess(frame)
+            unit = FEATURE_META[feature]["unit"]
+            suffix = "(relative)" if setting["mode"] == "relative" else unit
+            changes.append(
+                {
+                    "direction": "increase" if sign > 0 else "decrease",
+                    "applied_change": f"{'+' if sign > 0 else '-'}{setting['delta']} {suffix}",
+                    "new_value": float(value),
+                    "predicted_crop": classes[int(np.argmax(proba))],
+                    "top_crop_probability": float(proba[base_index]),
+                    "probability_change": float(proba[base_index] - base_top_probability),
+                    "supported": bool(support["supported"]),
+                }
+            )
+    return {
+        "feature": feature,
+        "label": FEATURE_META[feature]["label"],
+        "unit": FEATURE_META[feature]["unit"],
+        "base_value": float(base[feature]),
+        "changes": changes,
+        "max_abs_probability_change": float(
+            max(abs(row["probability_change"]) for row in changes)
+        ),
+        "switches_crop": any(row["predicted_crop"] != base_crop for row in changes),
+    }
+
+
+def rank_feature_variations(
+    base: dict[str, float],
+    model,
+    support_detector,
+    classes: list[str] | np.ndarray,
+    scales: dict[str, float],
+    n_simulations: int,
+    seed: int,
+) -> list[dict[str, Any]]:
+    """Per-feature switch rates from bounded independent simulations."""
+    classes = [str(value) for value in classes]
+    base_frame = pd.DataFrame([base], columns=FEATURES).astype(float)
+    base_index = int(np.argmax(np.asarray(model.predict_proba(base_frame))[0]))
+    base_top_probability = float(np.asarray(model.predict_proba(base_frame))[0][base_index])
+    rows = []
+    for offset, feature in enumerate(FEATURES):
+        settings = [
+            {"feature": feature, **preset} for preset in PERTURBATION_PRESETS[feature]
+        ]
+        samples = independent_samples(base, settings, n_simulations, seed + offset, scales)
+        summary = summarize_perturbations(base, samples, model, support_detector, classes)
+        frame = pd.DataFrame(samples, columns=FEATURES).astype(float)
+        proba = np.asarray(model.predict_proba(frame))
+        rows.append(
+            {
+                "feature": feature,
+                "label": FEATURE_META[feature]["label"],
+                "n_samples": int(len(samples)),
+                "label_retention_fraction": float(summary["label_retention_fraction"] or 0.0),
+                "crop_switch_fraction": float(summary["crop_switch_fraction"] or 0.0),
+                "max_abs_probability_change": float(
+                    np.max(np.abs(proba[:, base_index] - base_top_probability))
+                )
+                if len(samples)
+                else 0.0,
+                "supported_fraction": float(1.0 - (summary["unsupported_fraction"] or 0.0)),
+            }
+        )
+    return rows
+
+
+def boundary_cases(
+    base: dict[str, float],
+    training_ranges: dict[str, list[float]],
+    model,
+    support_detector,
+    classes: list[str] | np.ndarray,
+) -> list[dict[str, Any]]:
+    """Model predictions at each feature's observed training minimum and maximum."""
+    classes = [str(value) for value in classes]
+    base_frame = pd.DataFrame([base], columns=FEATURES).astype(float)
+    base_crop = classes[int(np.argmax(np.asarray(model.predict_proba(base_frame))[0]))]
+    rows = []
+    for feature in FEATURES:
+        if feature not in training_ranges:
+            continue
+        low, high = (float(value) for value in training_ranges[feature])
+        endpoints = []
+        for value in (low, high):
+            sample = dict(base)
+            sample[feature] = value
+            frame = pd.DataFrame([sample], columns=FEATURES).astype(float)
+            proba = np.asarray(model.predict_proba(frame))[0]
+            support = support_detector.assess(frame)
+            endpoints.append(
+                {
+                    "value": value,
+                    "prediction": classes[int(np.argmax(proba))],
+                    "probability": float(proba.max()),
+                    "supported": bool(support["supported"]),
+                }
+            )
+        rows.append(
+            {
+                "feature": feature,
+                "label": FEATURE_META[feature]["label"],
+                "unit": FEATURE_META[feature]["unit"],
+                "lower_value": endpoints[0]["value"],
+                "lower_prediction": endpoints[0]["prediction"],
+                "lower_supported": endpoints[0]["supported"],
+                "upper_value": endpoints[1]["value"],
+                "upper_prediction": endpoints[1]["prediction"],
+                "upper_supported": endpoints[1]["supported"],
+                "changes_from_base": any(
+                    endpoint["prediction"] != base_crop for endpoint in endpoints
+                ),
+            }
+        )
+    return rows
+
+
 def save_robustness_report(payload: dict[str, Any]) -> None:
     write_json("reports/robustness_report.json", payload)

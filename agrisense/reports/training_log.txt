@@ -1,11 +1,11 @@
-2026-11-20 14:00:15,330 | INFO | agrisense.training | Starting AgriSense training workflow (seed=42)
-2026-11-20 14:00:15,402 | INFO | agrisense.training | Dataset: 2200 rows, 22 classes, sha256=54a5a6e5408668e668667efc50de2fc867c1b875e0431b4f54dd331b0a109a4e
-2026-11-20 14:00:18,356 | INFO | agrisense.training | EDA payload and figures saved
-2026-11-20 14:00:18,430 | INFO | agrisense.training | Stratified split: train=1320 validation=440 test=440
-2026-11-20 14:00:28,336 | INFO | agrisense.training | Model comparison complete. Best original=random_forest (0.9954), engineered gain=0.0000
-2026-11-20 14:02:39,953 | INFO | agrisense.training | Tuning selected random_forest; calibration choice=sigmoid_calibrated
-2026-11-20 14:02:43,611 | INFO | agrisense.training | Abstention thresholds frozen from validation: {'min_probability': 0.3, 'min_margin': 0.05, 'min_neighbors': 2, 'max_neighbor_conflict': 0.7, 'min_stability': 0.6}
-2026-11-20 14:02:52,398 | INFO | agrisense.training | Robustness experiments complete
-2026-11-20 14:02:53,582 | INFO | agrisense.training | Saved bundle at D:\Clg_Project\agrisense\models\inference_bundle.joblib; consistency check passed
-2026-11-20 14:02:56,830 | INFO | agrisense.training | Validation macro F1=0.9909, test macro F1=0.9931
-2026-11-20 14:02:56,830 | INFO | agrisense.training | Training workflow finished successfully
+2026-11-29 17:07:51,514 | INFO | agrisense.training | Starting AgriSense training workflow (seed=42)
+2026-11-29 17:07:51,578 | INFO | agrisense.training | Dataset: 2200 rows, 22 classes, sha256=54a5a6e5408668e668667efc50de2fc867c1b875e0431b4f54dd331b0a109a4e
+2026-11-29 17:07:54,344 | INFO | agrisense.training | EDA payload and figures saved
+2026-11-29 17:07:54,410 | INFO | agrisense.training | Stratified split: train=1320 validation=440 test=440
+2026-11-29 17:08:04,134 | INFO | agrisense.training | Model comparison complete. Best original=random_forest (0.9954), engineered gain=0.0000
+2026-11-29 17:10:56,819 | INFO | agrisense.training | Tuning selected random_forest; calibration choice=sigmoid_calibrated
+2026-11-29 17:11:06,476 | INFO | agrisense.training | Abstention thresholds frozen from validation: {'min_probability': 0.3, 'min_margin': 0.05, 'min_neighbors': 2, 'max_neighbor_conflict': 0.7, 'min_stability': 0.6}
+2026-11-29 17:11:29,370 | INFO | agrisense.training | Robustness experiments complete
+2026-11-29 17:11:32,377 | INFO | agrisense.training | Saved bundle at D:\Clg_Project\agrisense\models\inference_bundle.joblib; consistency check passed
+2026-11-29 17:11:41,186 | INFO | agrisense.training | Validation macro F1=0.9909, test macro F1=0.9931
+2026-11-29 17:11:41,186 | INFO | agrisense.training | Training workflow finished successfully

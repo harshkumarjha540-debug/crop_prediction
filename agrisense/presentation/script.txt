@@ -1,0 +1,55 @@
+Slide 01 — AgriSense
+
+Good morning. I am presenting AgriSense, an evidence-first crop decision support website built for farmers and for technical evaluation. It combines a real trained machine learning classifier with location-based crop information, cited fertilizer guidance, and full six-language support. The key idea is simple: the system should not just give an answer; it should show what evidence supports that answer, and it should refuse to give a confident answer when the evidence is weak.
+
+Slide 02 — Why we built it
+
+Most generic crop recommendation tools take a few numbers and return one crop name. That is not enough for a real farmer or for a serious project review. A farmer also needs to know what is commonly grown in the district, which season it applies to, whether the soil report units are correct, and what published source supports a fertilizer dose. AgriSense separates these three things clearly: a model prediction, official local crop statistics, and published agronomy guidance.
+
+Slide 03 — A complete, working system
+
+The website has eight user-facing routes. The original five evidence pages are preserved: dashboard, classifier, importance, robustness and guidance. Around them we added location search, fertilizer guidance and a plain-language help page. The backend exposes eleven read-only endpoints, including health, metadata, metrics, prediction, explanations, robustness, location search, district crops, weather and fertilizer guidance. Nothing is generated on the fly for show; every number comes from a saved artifact, a documented rule, or a cited data source.
+
+Slide 04 — Real data, real evaluation
+
+The dataset contains two thousand two hundred balanced rows covering twenty-two crops and seven inputs: nitrogen, phosphorus, potassium, temperature, humidity, pH and rainfall. We verified missing values, duplicates and conflicting labels before splitting the data into training, validation and held-out test sets. Seven classifiers were compared using cross-validation, the best configuration was tuned, and probabilities were sigmoid-calibrated. The final held-out test macro F1 is zero point nine nine three one. These are dataset results, not field trial proof.
+
+Slide 05 — Confidence with clear limits
+
+A high probability alone is never enough. A recommendation is shown only when five validation-selected gates pass: calibrated probability at least zero point three, top-two margin at least zero point zero five, at least two similar training neighbours, neighbour conflict no higher than zero point seven, and small-change stability at least zero point six. If any severe gate fails, the site says, Insufficient evidence for a confident recommendation. The crop name and confidence are withheld, and ranked outputs are marked as untrusted model signals.
+
+Slide 06 — Six languages, entered values kept
+
+The language selector supports English, Hindi, Bengali, Marathi, Telugu and Tamil. Each language is shown in its own script, so a user can recognise it immediately. The selection is stored locally and survives a refresh. When the language changes, all entered values remain in the form; only the words change. On desktop the selector sits in the header with full navigation. On mobile it becomes a compact selector beside a slide-out menu, so the same tools remain usable on a phone.
+
+Slide 07 — Find crops by area
+
+On the location page, a farmer can type a six-digit P-I-N code, a village, town, district or state. The app resolves it using an offline postal index containing more than thirteen thousand places and eighteen thousand P-I-N records. If a name matches several districts, all candidates are shown for confirmation rather than silently choosing one. After selecting a district and season, the page shows crops that are commonly grown there, with the reported area share and the official source. These results are explicitly labelled as local statistics, not classifier predictions.
+
+Slide 08 — The correct district, every time
+
+One important engineering fix was the district join. The official crop dataset uses a district code that is different from the postal Local Government Directory code. Using the wrong code would return another district's crops. We now join the two datasets by normalized state and district name, then key the API by the true L-G-D code. Six hundred fifty-two districts have crop rows. For a valid P-I-N with no crop row, the site still shows the matched district and state, then clearly reports that crop data is unavailable.
+
+Slide 09 — Cited fertilizer guidance
+
+The fertilizer page combines crop, growth stage, location, soil-test nitrogen, phosphorus and potassium in kilograms per hectare, pH, and weather timing. Soil values must carry explicit lab units; the model's nutrient-scale inputs are not accepted here. Recommendations come from curated TNAU and ICAR rules, and every note carries publisher, title, URL and what it was used for. A numeric dose appears only when the published guidance covers that crop, region and unit. Otherwise the tool withholds the rate and lists exactly what the user should check next.
+
+Slide 10 — Weather is timing context only
+
+Weather is used carefully. The optional lookup uses keyless Open-Meteo geocoding and forecast data, shows the source and observation date, and is cached for thirty minutes to respect rate limits. It is used only to time fertilizer application. It is never passed into the classifier's rainfall field, because the source dataset does not document the rainfall measurement period. If geocoding is ambiguous or the service is unavailable, the form asks the user to enter weather manually.
+
+Slide 11 — Evidence, not decoration
+
+The evidence pages are not decorative charts. The dashboard combines the current prediction, input ranges, decision gates and held-out validation context. The importance page uses a saved repeated permutation ranking from the validation partition, and a separate local sensitivity control for one entered row. The robustness page runs bounded perturbations, boundary values and missing-input checks, and labels retention as hypothetical sensitivity, not accuracy. The guidance page explains every abstention rule in plain language.
+
+Slide 12 — One guided user flow
+
+The help page is linked in the main navigation and beside the forms. It is translated into all six languages and covers language switching, P-I-N search, reading a soil report, interpreting a crop result, using fertilizer guidance, one labelled example, and what happens when confidence is low. For a live demo, I would switch language, classify a dataset example, search P-I-N 517001 for Chittoor crops, enter a rice soil test in kilograms per hectare, then show an unsupported crop where the rate is withheld.
+
+Slide 13 — Honest about boundaries
+
+We are also explicit about limits. The classifier learns historical dataset labels, not field trials, yield or profit. Commonly grown crops describe reported area, not suitability for a specific field. Weather is short-range timing context, not a seasonal forecast. Fertilizer rates are published blanket doses, not soil-test-adjusted prescriptions. These boundaries are written into the interface and the documentation, rather than hidden in a disclaimer.
+
+Slide 14 — Why AgriSense is different
+
+What makes AgriSense different is not a single algorithm. It is the discipline around the answer. Model predictions, official local crop statistics and published fertilizer rules are kept separate and labelled. Unsupported answers are withheld with clear next steps instead of guessing. Six Indian languages, mobile layouts, offline data and keyless weather make it practical to demonstrate. The project is reproducible, tested and documented, with sixty-nine backend tests, thirty frontend tests and a passing production build. Thank you.

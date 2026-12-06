@@ -1,0 +1,1 @@
+If a user asks for fertilizer guidance for an unsupported crop or region, what exactly do they see?

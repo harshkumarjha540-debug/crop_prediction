@@ -1,0 +1,1 @@
+Your importance page gives a global feature ranking, and the classifier page has a one-row sensitivity control. Are these not contradictory?

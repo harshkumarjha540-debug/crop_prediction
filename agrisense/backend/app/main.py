@@ -4,41 +4,61 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import time
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+from starlette.middleware.sessions import SessionMiddleware
 
 from ml.config import MODEL_VERSION
 
+from .auth import (
+    authenticate_user,
+    clear_session,
+    get_current_user,
+    get_optional_user,
+    get_user_by_email,
+    hash_password,
+    set_session_user,
+)
 from .config import settings
+from .db import Base, get_db
+from . import db as db_module
+from .db_models import Recommendation, User
+from .fertilizer import explain_fertilizer
+from .geo import (
+    GeoDataUnavailableError,
+    WeatherUnavailableError,
+    district_crops,
+    resolve_location,
+    weather_for_location,
+)
 from .inference import ModelNotTrainedError, service
-from .market import MarketDataError, fetch_location, market_support
 from .schemas import (
-    DemoExamplesResponse,
-    EvidenceRequest,
-    EvidenceResponse,
-    FertilizerGuide,
-    FertilizerRequest,
-    LocationRequest,
-    LocationResponse,
-    MeasurementCheckRequest,
-    MeasurementCheckResponse,
+    AuthResponse,
+    DistrictCropsRequest,
+    FertilizerGuidanceRequest,
+    FeaturesRequest,
+    LocalExplanationResponse,
+    LocationSearchRequest,
+    LoginRequest,
     PredictionRequest,
     PredictionResponse,
-    ProfitAdvisorRequest,
-    ProfitAdvisorResponse,
-    RobustnessRequest,
-    RobustnessResponse,
-    ScenarioRequest,
-    ScenarioResponse,
-    TargetSearchRequest,
-    TargetSearchResponse,
+    RecommendationHistoryResponse,
+    RegisterRequest,
+    RobustnessSuiteRequest,
+    RobustnessSuiteResponse,
+    UserResponse,
+    WeatherRequest,
 )
 
 logging.basicConfig(
@@ -46,16 +66,15 @@ logging.basicConfig(
     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
 )
 logger = logging.getLogger("agrisense.api")
-FIGURES_DIR = Path(__file__).resolve().parents[2] / "reports" / "figures"
-ALLOWED_FIGURES = {
-    "feature_histograms.png",
-    "correlation_heatmap.png",
-    "boxplots_by_crop.png",
-}
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    try:
+        Base.metadata.create_all(bind=db_module.engine)
+        logger.info("Database tables verified")
+    except SQLAlchemyError as exc:
+        logger.error("Database initialization failed: %s", exc)
     try:
         service.load()
         logger.info("Model bundle loaded from %s", service.bundle_path)
@@ -67,18 +86,27 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="AgriSense API",
     description=(
-        "Crop suitability classification with model probability, data-support "
-        "checks, abstention and bounded robustness experiments. All model "
-        "probabilities are model outputs, not field survival probabilities."
+        "Crop classification with validation-selected decision gates, global "
+        "feature importance, one-row model sensitivity and bounded robustness "
+        "checks. Model probabilities are not field survival probabilities."
     ),
     version=MODEL_VERSION,
     lifespan=lifespan,
 )
 
 app.add_middleware(
+    SessionMiddleware,
+    secret_key=settings.session_secret,
+    same_site="lax",
+    https_only=settings.environment.lower() == "production",
+    session_cookie="agrisense_session",
+    max_age=60 * 60 * 24 * 7,
+)
+
+app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
-    allow_credentials=False,
+    allow_credentials=True,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
@@ -98,14 +126,13 @@ async def request_limits_and_logging(request: Request, call_next):
         except ValueError:
             return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length."})
     response = await call_next(request)
-    duration_ms = round((time.perf_counter() - started) * 1000, 2)
     logger.info(
         json.dumps(
             {
                 "method": request.method,
                 "path": request.url.path,
                 "status": response.status_code,
-                "duration_ms": duration_ms,
+                "duration_ms": round((time.perf_counter() - started) * 1000, 2),
             }
         )
     )
@@ -123,10 +150,45 @@ async def value_error_handler(request: Request, exc: ValueError):
     return JSONResponse(status_code=400, content={"detail": str(exc)})
 
 
-@app.exception_handler(MarketDataError)
-async def market_data_error_handler(request: Request, exc: MarketDataError):
-    logger.warning("External market data unavailable for %s: %s", request.url.path, exc)
-    return JSONResponse(status_code=502, content={"detail": str(exc)})
+@app.exception_handler(GeoDataUnavailableError)
+async def geo_data_error_handler(request: Request, exc: GeoDataUnavailableError):
+    logger.error("Location data unavailable for %s: %s", request.url.path, exc)
+    return JSONResponse(status_code=503, content={"detail": str(exc)})
+
+
+@app.exception_handler(WeatherUnavailableError)
+async def weather_error_handler(request: Request, exc: WeatherUnavailableError):
+    logger.warning("Weather lookup failed for %s: %s", request.url.path, exc)
+    return JSONResponse(status_code=503, content={"detail": str(exc)})
+
+
+@app.exception_handler(SQLAlchemyError)
+async def db_error_handler(request: Request, exc: SQLAlchemyError):
+    logger.error("Database error for %s: %s", request.url.path, exc)
+    return JSONResponse(status_code=503, content={"detail": "Database is unavailable. Check MySQL configuration."})
+
+
+def user_response(user: User) -> UserResponse:
+    return UserResponse(id=user.id, name=user.name, email=user.email, created_at=user.created_at)
+
+
+def recommendation_item(row: Recommendation) -> dict[str, Any]:
+    return {
+        "id": row.id,
+        "created_at": row.created_at,
+        "inputs": {
+            "N": row.n,
+            "P": row.p,
+            "K": row.k,
+            "temperature": row.temperature,
+            "humidity": row.humidity,
+            "ph": row.ph,
+            "rainfall": row.rainfall,
+        },
+        "predicted_crop": row.predicted_crop,
+        "decision_status": row.decision_status,
+        "top_probability": row.top_probability,
+    }
 
 
 @app.get("/health", tags=["Operations"])
@@ -144,6 +206,65 @@ def health() -> dict[str, Any]:
     return payload
 
 
+@app.post("/api/auth/register", response_model=AuthResponse, tags=["Auth"])
+def register(payload: RegisterRequest, request: Request, db: Session = Depends(get_db)) -> dict[str, Any]:
+    if get_user_by_email(db, payload.email):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this email already exists.")
+
+    user = User(name=payload.name, email=payload.email, password_hash=hash_password(payload.password))
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    set_session_user(request, user)
+    return {"user": user_response(user)}
+
+
+@app.post("/api/auth/login", response_model=AuthResponse, tags=["Auth"])
+def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)) -> dict[str, Any]:
+    user = authenticate_user(db, payload.email, payload.password)
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password.")
+    set_session_user(request, user)
+    return {"user": user_response(user)}
+
+
+@app.post("/api/auth/logout", tags=["Auth"])
+def logout(request: Request) -> dict[str, bool]:
+    clear_session(request)
+    return {"ok": True}
+
+
+@app.get("/api/auth/me", tags=["Auth"])
+def me(user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)) -> dict[str, Any]:
+    if user is None:
+        return {"authenticated": False, "user": None, "latest_recommendation": None}
+
+    latest = db.execute(
+        select(Recommendation)
+        .where(Recommendation.user_id == user.id)
+        .order_by(Recommendation.created_at.desc(), Recommendation.id.desc())
+        .limit(1)
+    ).scalar_one_or_none()
+
+    return {
+        "authenticated": True,
+        "user": user_response(user),
+        "latest_recommendation": recommendation_item(latest) if latest else None,
+    }
+
+
+@app.get("/api/recommendations/history", response_model=RecommendationHistoryResponse, tags=["Classifier"])
+def recommendation_history(
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> dict[str, Any]:
+    rows = db.execute(
+        select(Recommendation)
+        .where(Recommendation.user_id == current_user.id)
+        .order_by(Recommendation.created_at.desc(), Recommendation.id.desc())
+    ).scalars().all()
+    return {"items": [recommendation_item(row) for row in rows]}
+
+
 @app.get("/api/metadata", tags=["Information"])
 def metadata() -> dict[str, Any]:
     return service.metadata()
@@ -154,108 +275,105 @@ def metrics() -> dict[str, Any]:
     return service.metrics()
 
 
-@app.get("/api/feature-importance", tags=["Information"])
+@app.get("/api/feature-importance", tags=["Explanation"])
 def feature_importance() -> dict[str, Any]:
     return service.feature_importance()
 
 
-@app.get("/api/eda", tags=["Information"])
-def eda() -> dict[str, Any]:
-    return service.eda()
-
-
-@app.get("/api/figure/{filename}", tags=["Information"])
-def figure(filename: str):
-    """Serve only generated EDA figures; no arbitrary filesystem access."""
-    if filename not in ALLOWED_FIGURES:
-        raise HTTPException(status_code=404, detail="Unknown figure.")
-    path = FIGURES_DIR / filename
-    if not path.is_file():
-        raise HTTPException(status_code=404, detail="Figure not generated; run 'python -m ml.train'.")
-    return FileResponse(path, media_type="image/png")
-
-
-@app.post("/api/predict", response_model=PredictionResponse, tags=["Inference"])
-def predict(request: PredictionRequest) -> dict[str, Any]:
-    return service.predict(
+@app.post("/api/predict", response_model=PredictionResponse, tags=["Classifier"])
+def predict(
+    request: PredictionRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    prediction = service.predict(
         request.features.model_dump(),
         include_stability=request.include_stability,
         stability_simulations=request.stability_simulations,
     )
 
+    features = request.features.model_dump()
+    top_probability = None
+    candidates = prediction.get("candidates") or []
+    if candidates:
+        top_probability = float(candidates[0].get("probability", 0.0))
 
-@app.post("/api/robustness", response_model=RobustnessResponse, tags=["Robustness"])
-def robustness(request: RobustnessRequest) -> dict[str, Any]:
-    return service.robustness(
+    record = Recommendation(
+        user_id=current_user.id,
+        n=float(features["N"]),
+        p=float(features["P"]),
+        k=float(features["K"]),
+        temperature=float(features["temperature"]),
+        humidity=float(features["humidity"]),
+        ph=float(features["ph"]),
+        rainfall=float(features["rainfall"]),
+        predicted_crop=prediction.get("recommended_crop"),
+        decision_status=str(prediction.get("decision_status", "abstain")),
+        top_probability=top_probability,
+    )
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+    prediction["record_id"] = record.id
+    prediction["created_at"] = record.created_at.isoformat()
+    return prediction
+
+
+@app.post("/api/local-explanation", response_model=LocalExplanationResponse, tags=["Explanation"])
+def local_explanation(request: FeaturesRequest) -> dict[str, Any]:
+    return service.local_explanation(request.features.model_dump())
+
+
+@app.post("/api/robustness-suite", response_model=RobustnessSuiteResponse, tags=["Robustness"])
+def robustness_suite(request: RobustnessSuiteRequest) -> dict[str, Any]:
+    return service.robustness_suite(
         request.features.model_dump(),
-        [setting.model_dump() for setting in request.settings],
         request.n_simulations,
         request.seed,
         request.method,
     )
 
 
-@app.post("/api/scenarios", response_model=ScenarioResponse, tags=["Robustness"])
-def scenarios(request: ScenarioRequest) -> dict[str, Any]:
-    return service.scenarios(request.features.model_dump(), request.scenario_keys)
+@app.post("/api/location/search", tags=["Farmer tools"])
+def location_search(request: LocationSearchRequest) -> dict[str, Any]:
+    """Resolve a PIN code or place name to district/state candidates."""
+    return resolve_location(request.query)
 
 
-@app.post("/api/target-search", response_model=TargetSearchResponse, tags=["Experiments"])
-def target_search(request: TargetSearchRequest) -> dict[str, Any]:
-    return service.target_search(
-        request.features.model_dump(),
-        request.target_crop,
-        request.locked_features,
-        request.max_evaluations,
-        request.seed,
-    )
+@app.post("/api/location/crops", tags=["Farmer tools"])
+def location_crops(request: DistrictCropsRequest) -> dict[str, Any]:
+    """Return crops commonly grown in a district and season from published area data."""
+    return district_crops(request.district_lgd, request.season)
 
 
-@app.post("/api/evidence", response_model=EvidenceResponse, tags=["Experiments"])
-def evidence(request: EvidenceRequest) -> dict[str, Any]:
-    return service.evidence(request.features.model_dump(), request.k)
+@app.post("/api/location/weather", tags=["Farmer tools"])
+def location_weather(request: WeatherRequest) -> dict[str, Any]:
+    """Forecast context for fertilizer timing; never used as classifier rainfall."""
+    return weather_for_location(request.district_lgd, request.state, request.district)
 
 
-@app.post("/api/measurement-check", response_model=MeasurementCheckResponse, tags=["Experiments"])
-def measurement_check(request: MeasurementCheckRequest) -> dict[str, Any]:
-    return service.measurement_check(
-        request.features.model_dump(),
-        [setting.model_dump() for setting in request.ranges],
-        request.n_simulations,
-        request.seed,
-    )
+@app.post("/api/fertilizer-guidance", tags=["Farmer tools"])
+def fertilizer_guidance(request: FertilizerGuidanceRequest) -> dict[str, Any]:
+    return explain_fertilizer(request.model_dump())
 
 
-@app.get("/api/demo-examples", response_model=DemoExamplesResponse, tags=["Experiments"])
-def demo_examples() -> dict[str, Any]:
-    return service.demo_examples()
+# --- Optional single-origin frontend -----------------------------------------
+# In production a built React bundle is copied to $AGRISENSE_FRONTEND_DIR so one
+# service serves both the SPA and the API. Local development leaves this unset,
+# and the separate Vite dev server keeps working unchanged.
+_frontend_dir = os.environ.get("AGRISENSE_FRONTEND_DIR", "")
+if _frontend_dir and os.path.isdir(_frontend_dir):
+    _assets_dir = os.path.join(_frontend_dir, "assets")
+    if os.path.isdir(_assets_dir):
+        app.mount("/assets", StaticFiles(directory=_assets_dir), name="frontend-assets")
 
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_frontend(full_path: str) -> FileResponse:
+        # Keep API, docs and health 404s instead of returning the SPA shell.
+        if full_path.startswith(("api/", "docs", "openapi.json", "health")):
+            raise HTTPException(status_code=404)
+        candidate = os.path.join(_frontend_dir, full_path)
+        if full_path and os.path.isfile(candidate):
+            return FileResponse(candidate)
+        return FileResponse(os.path.join(_frontend_dir, "index.html"))
 
-@app.get("/api/market-support", tags=["Farmer tools"])
-def get_market_support() -> dict[str, Any]:
-    return market_support()
-
-
-@app.post("/api/location", response_model=LocationResponse, tags=["Farmer tools"])
-def location(request: LocationRequest) -> dict[str, Any]:
-    """Resolve a pincode to an editable state and district."""
-
-    return fetch_location(request.pincode)
-
-
-@app.post("/api/fertilizer-guide", response_model=FertilizerGuide, tags=["Farmer tools"])
-def fertilizer_guide(request: FertilizerRequest) -> dict[str, Any]:
-    return service.fertilizer_guide(request.features.model_dump(), request.crop)
-
-
-@app.post("/api/profit-advisor", response_model=ProfitAdvisorResponse, tags=["Farmer tools"])
-def profit_advisor(request: ProfitAdvisorRequest) -> dict[str, Any]:
-    return service.profit_advisor(
-        request.features.model_dump(),
-        request.state,
-        request.district,
-        request.pincode,
-        request.yield_qtl_per_acre,
-        request.cost_per_acre,
-        request.overrides,
-    )

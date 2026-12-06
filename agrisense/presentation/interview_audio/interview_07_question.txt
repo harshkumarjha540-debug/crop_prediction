@@ -1,0 +1,1 @@
+Your classifier takes N, P and K. Are those the same as the N, P and K values on a real soil laboratory report?

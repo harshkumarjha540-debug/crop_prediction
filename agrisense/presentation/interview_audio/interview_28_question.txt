@@ -1,0 +1,1 @@
+If I delete the machine learning model, what is left? Are you just a database with a classifier attached?

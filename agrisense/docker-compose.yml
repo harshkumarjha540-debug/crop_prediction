@@ -1,4 +1,23 @@
 services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${AGRISENSE_MYSQL_DATABASE:-agrisense}
+      MYSQL_USER: ${AGRISENSE_MYSQL_USER:-agrisense_user}
+      MYSQL_PASSWORD: ${AGRISENSE_MYSQL_PASSWORD:-change_me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_change_me}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
   backend:
     build:
       context: .
@@ -8,8 +27,17 @@ services:
     environment:
       AGRISENSE_MODEL_PATH: /app/models/inference_bundle.joblib
       AGRISENSE_CORS_ORIGINS: ${AGRISENSE_CORS_ORIGINS:-http://localhost:3000}
+      AGRISENSE_MYSQL_HOST: mysql
+      AGRISENSE_MYSQL_PORT: 3306
+      AGRISENSE_MYSQL_USER: ${AGRISENSE_MYSQL_USER:-agrisense_user}
+      AGRISENSE_MYSQL_PASSWORD: ${AGRISENSE_MYSQL_PASSWORD:-change_me}
+      AGRISENSE_MYSQL_DATABASE: ${AGRISENSE_MYSQL_DATABASE:-agrisense}
+      AGRISENSE_SESSION_SECRET: ${AGRISENSE_SESSION_SECRET:-replace-with-a-long-random-secret}
     ports:
       - "8000:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
       interval: 30s
@@ -27,3 +55,6 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+
+volumes:
+  mysql_data:
