@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CircleAlert, CircleCheck, History, Sparkles } from 'lucide-react';
 import { FeatureForm } from '../components/FeatureForm';
+import { EvidenceGates, InputConditions, SuitabilityDefinition, ValidationContext } from '../components/RecommendationEvidence';
 import { EmptyState, ErrorState, Loading, Meter, Note, StatusPill, Surface, formatNumber, formatPercent } from '../components/ui';
 import { cropDetailsPath } from '../lib/cropKey';
 import { confidenceSupported, reasonDetail } from '../lib/interpretation';
@@ -10,7 +11,7 @@ import { useAnalysis } from '../state/AnalysisContext';
 import { useAuth } from '../state/AuthContext';
 import { useI18n } from '../i18n';
 export function ClassifierPage() {
-    const { metadata, features, setFeatures, prediction, predicting, predictionError, isStale, runPrediction, appLoading, appError, reloadApp, } = useAnalysis();
+    const { metadata, metrics, features, setFeatures, prediction, predicting, predictionError, isStale, runPrediction, appLoading, appError, reloadApp, } = useAnalysis();
     const { user } = useAuth();
     const { t, crop } = useI18n();
     const [submitted, setSubmitted] = useState(false);
@@ -27,7 +28,8 @@ export function ClassifierPage() {
             setSaveMessage('Prediction saved to your history.');
         }
     };
-    return (<div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+    return (<div className="space-y-6">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <Surface kicker={t('Step 1 · Supported inputs')} title={t('Field measurements')} description={t('The seven features the saved model was trained on. N, P and K use the dataset nutrient scale because the source does not document an absolute unit.')} action={<Link className="text-xs font-semibold text-forest-700 underline" to="/help">{t('How to use')}</Link>}>
         {appLoading && <Loading rows={4} label={t('Loading feature definitions…')}/>}
         {appError && <ErrorState error={appError} onRetry={reloadApp}/>}
@@ -181,5 +183,17 @@ export function ClassifierPage() {
               </Note>)}
           </div>)}
       </Surface>
+      </div>
+
+      {metadata && features && (<>
+        <SuitabilityDefinition metadata={metadata}/>
+
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+          <InputConditions metadata={metadata} features={features}/>
+          <EvidenceGates metadata={metadata} prediction={prediction}/>
+        </div>
+      </>)}
+
+      <ValidationContext metrics={metrics}/>
     </div>);
 }

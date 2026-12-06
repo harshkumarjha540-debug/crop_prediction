@@ -70,4 +70,11 @@ describe('crop recommendation page', () => {
         expect(await screen.findByText('Insufficient evidence for a confident recommendation')).toBeInTheDocument();
         expect(screen.getAllByText('Withheld').length).toBeGreaterThan(0);
     });
+    it('shows the definition, input conditions, evidence gates and validation context below the result', async () => {
+        renderPage();
+        expect(await screen.findByText('What “suitability” means here')).toBeInTheDocument();
+        expect(screen.getByText('Measurements behind this view')).toBeInTheDocument();
+        expect(screen.getByText('Why the decision was accepted or withheld')).toBeInTheDocument();
+        expect(screen.getByText('How this model was checked')).toBeInTheDocument();
+    });
 });
